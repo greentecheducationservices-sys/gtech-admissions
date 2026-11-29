@@ -104,52 +104,102 @@ function verifyOtpToken({ token, email, purpose, code }) {
   return { valid: true };
 }
 
-function buildStyledNotificationHtml({ subject, text, details }) {
-  const rows = details && typeof details === 'object'
-    ? Object.entries(details)
-        .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
-        .map(
-          ([k, v]) => `
-            <tr>
-              <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #334155; font-size: 13px; text-transform: capitalize;">
-                ${escapeHtml(String(k).replace(/_/g, ' '))}
-              </td>
-              <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-size: 13px; font-weight: 600;">
-                ${escapeHtml(formatDetailValue(v))}
-              </td>
-            </tr>`
-        )
-        .join('')
-    : '';
+function buildStyledNotificationHtml({ subject, text, details, eventType }) {
+  const isRegistration = String(eventType || '').includes('register');
+  const badgeText = isRegistration ? 'NEW REGISTRATION' : 'NEW APPLICATION';
+  const accentColor = isRegistration ? '#0284c7' : '#4f46e5';
+
+  const d = details && typeof details === 'object' ? details : {};
+  const studentName = formatDetailValue(d.student_name || d.name || d.full_name || '');
+  const gtechId = formatDetailValue(d.gtech_id || d.student_id || '');
+  const phoneNumber = formatDetailValue(d.phone_number || d.phone || d.mobile || '');
+  const marksApplied = formatDetailValue(d.marks_applied || d.jee_score || 'Not Provided');
+
+  const extraEntries = Object.entries(d).filter(([k, v]) => {
+    if (v === null || v === undefined || String(v).trim() === '') return false;
+    return ![
+      'student_name',
+      'name',
+      'full_name',
+      'gtech_id',
+      'student_id',
+      'phone_number',
+      'phone',
+      'mobile',
+      'marks_applied',
+      'jee_score'
+    ].includes(k);
+  });
+
+  const extraRows = extraEntries
+    .map(
+      ([k, v]) => `
+        <tr>
+          <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; width: 38%;">
+            ${escapeHtml(String(k).replace(/_/g, ' '))}
+          </td>
+          <td style="padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-size: 13px; font-weight: 600;">
+            ${escapeHtml(formatDetailValue(v))}
+          </td>
+        </tr>`
+    )
+    .join('');
 
   return `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #f8fafc; padding: 24px;">
-      <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);">
-        <div style="background: linear-gradient(135deg, #0c2d57 0%, #0d6efd 55%, #16a34a 100%); padding: 20px 24px; color: #ffffff;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">
-            Gtech Admissions • GreenTech Education Consultancy
-          </div>
-          <h2 style="margin: 6px 0 0; font-size: 19px; font-weight: 800;">
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f1f5f9; padding: 28px 14px; margin: 0;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);">
+        <div style="background: linear-gradient(135deg, #0b2545 0%, ${accentColor} 60%, #0ea5e9 100%); padding: 24px 28px; color: #ffffff;">
+          <span style="display: inline-block; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">
+            ${escapeHtml(badgeText)} • GTECH ADMISSIONS
+          </span>
+          <h1 style="margin: 10px 0 4px; font-size: 20px; font-weight: 800; line-height: 1.3; color: #ffffff;">
             ${escapeHtml(subject)}
-          </h2>
+          </h1>
+          <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.88);">
+            GreenTech Education Consultancy &amp; Services • Admissions Alert
+          </p>
         </div>
 
-        <div style="padding: 22px 24px;">
-          <p style="margin: 0 0 16px; color: #334155; font-size: 14px; line-height: 1.55; white-space: pre-line;">
+        <div style="padding: 24px 28px;">
+          <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #334155;">
             ${escapeHtml(text)}
           </p>
 
+          <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;">
+            <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #0369a1; margin-bottom: 10px;">
+              Key Student Summary
+            </div>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600; width: 38%;">Student Name</td>
+                <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 800;">${escapeHtml(studentName)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600;">Gtech ID</td>
+                <td style="padding: 6px 0; font-size: 14px; color: #4338ca; font-weight: 800; font-family: monospace;">${escapeHtml(gtechId)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600;">Phone Number</td>
+                <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 700;">${escapeHtml(phoneNumber)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600;">Marks Applied</td>
+                <td style="padding: 6px 0; font-size: 13px; color: #047857; font-weight: 700;">${escapeHtml(marksApplied)}</td>
+              </tr>
+            </table>
+          </div>
+
           ${
-            rows
-              ? `<table style="width: 100%; border-collapse: collapse; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
-                  <tbody>${rows}</tbody>
+            extraRows
+              ? `<table style="width: 100%; border-collapse: collapse; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
+                  <tbody>${extraRows}</tbody>
                 </table>`
               : ''
           }
+        </div>
 
-          <p style="margin: 18px 0 0; font-size: 12px; color: #64748b;">
-            Sent automatically by Gtech Admissions Portal.
-          </p>
+        <div style="background: #f8fafc; padding: 14px 28px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; text-align: center;">
+          Automated notification from <strong>Gtech Admissions</strong> to <strong>${escapeHtml(ADMIN_EMAIL)}</strong>
         </div>
       </div>
     </div>
@@ -187,10 +237,10 @@ export default async function handler(req, res) {
         subject: `Your Gtech Admissions ${purposeLabel} OTP: ${code}${gtechId ? ` (${gtechId})` : ''}`,
         text: `Your OTP for Gtech Admissions ${purposeLabel} is ${code}. It is valid for 10 minutes.`,
         html: `
-          <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; background: #f8fafc; padding: 24px;">
-            <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);">
-              <div style="background: linear-gradient(135deg, #0c2d57 0%, #0d6efd 55%, #16a34a 100%); padding: 20px 24px; color: #ffffff;">
-                <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 520px; margin: 0 auto; background: #f1f5f9; padding: 24px 14px;">
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);">
+              <div style="background: linear-gradient(135deg, #0b2545 0%, #0284c7 60%, #16a34a 100%); padding: 22px 24px; color: #ffffff;">
+                <div style="font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9;">
                   Gtech Admissions
                 </div>
                 <h2 style="margin: 6px 0 0; font-size: 20px; font-weight: 800;">
@@ -198,21 +248,21 @@ export default async function handler(req, res) {
                 </h2>
               </div>
               <div style="padding: 24px;">
-                <p style="margin: 0 0 14px; color: #334155; font-size: 14px;">
-                  Use the 6-digit OTP below to complete your <strong>${escapeHtml(purposeLabel)}</strong>:
+                <p style="margin: 0 0 14px; color: #334155; font-size: 14px; line-height: 1.5;">
+                  Use the 6-digit verification code below to complete your <strong>${escapeHtml(purposeLabel)}</strong>:
                 </p>
-                <div style="font-size: 30px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; color: #0369a1;">
+                <div style="font-size: 32px; font-weight: 800; letter-spacing: 8px; text-align: center; padding: 16px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; color: #0369a1;">
                   ${escapeHtml(code)}
                 </div>
                 ${
                   gtechId
                     ? `<p style="margin: 14px 0 0; font-size: 13px; color: #0f172a;">
-                        <strong>Your Gtech ID:</strong> <span style="font-family: monospace; color: #4f46e5; font-weight: 800;">${escapeHtml(gtechId)}</span>
+                        <strong>Gtech ID:</strong> <span style="font-family: monospace; color: #4338ca; font-weight: 800;">${escapeHtml(gtechId)}</span>
                       </p>`
                     : ''
                 }
                 <p style="margin: 14px 0 0; color: #64748b; font-size: 12px;">
-                  This OTP is valid for 10 minutes. If you did not request this, please ignore this email.
+                  This code expires in 10 minutes. Do not share it with anyone.
                 </p>
               </div>
             </div>
@@ -259,9 +309,6 @@ export default async function handler(req, res) {
       const to = isAdminOnlyEvent
         ? ADMIN_EMAIL
         : String(body.to || ADMIN_EMAIL).trim();
-      const adminEmail = isAdminOnlyEvent
-        ? ''
-        : (body.adminEmail ? String(body.adminEmail).trim() : '');
       const subject = String(body.subject || 'Gtech Admissions Notification').trim();
       const text = String(body.text || '').trim();
       const details = body.details && typeof body.details === 'object' ? body.details : null;
@@ -276,19 +323,13 @@ export default async function handler(req, res) {
             .join('\n')
         : '';
 
-      const mailOptions = {
+      await transporter.sendMail({
         from: `"Gtech Admissions" <${SMTP_USER}>`,
         to,
         subject,
         text: `${text}${detailsLines}`.trim(),
-        html: buildStyledNotificationHtml({ subject, text, details }),
-      };
-
-      if (adminEmail && adminEmail.toLowerCase() !== to.toLowerCase()) {
-        mailOptions.cc = adminEmail;
-      }
-
-      await transporter.sendMail(mailOptions);
+        html: buildStyledNotificationHtml({ subject, text, details, eventType }),
+      });
 
       return res.status(200).json({
         ok: true,

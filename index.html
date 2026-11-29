@@ -340,7 +340,7 @@
             </p>
             <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
                 <button type="button" onclick="openGtechFormModal({ mode: 'scholarship' })" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/20 transition flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-graduation-cap"></i> Scholarship Based on Marks
+                    <i class="fa-solid fa-graduation-cap"></i> Get Direct Admission
                 </button>
                 <button type="button" onclick="openGtechFormModal({ mode: 'loan' })" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition flex items-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-building-columns"></i> Education Loan Apply Now
@@ -375,9 +375,9 @@
                             <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg group-hover:scale-105 transition">
                                 <i class="fa-solid fa-award"></i>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Marks Based</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Direct Admission</span>
                         </div>
-                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">Scholarship Based on Marks</h3>
+                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">Get Direct Admission</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">Check scholarship slabs, branch-wise concessions, tuition per year, and 4-year fee structure.</p>
                     </div>
                     <div class="pt-4 mt-4 border-t border-indigo-100 flex items-center justify-between text-[11px] font-bold text-indigo-700">
@@ -554,8 +554,18 @@
         </div>
     </section>
 
-    <!-- Universities / Entrance Exams Grid -->
+    <!-- Gtech Top Universities (4 Advertisement Cards) + Universities / Entrance Exams Grid -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14">
+        <section id="gtech-top-universities-section" class="mb-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-500"></i>
+                    <span>Gtech Top Universities</span>
+                </h2>
+            </div>
+            <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
+        </section>
+
         <div id="universities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </main>
 
@@ -564,7 +574,7 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-indigo-100 rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-4">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    <i class="fa-solid fa-award"></i> Scholarship • Application • Visiting • Education Loan
+                    <i class="fa-solid fa-award"></i> Direct Admission • Application • Visiting • Education Loan
                 </span>
                 <h2 class="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     GTECH ADMISSIONS SUPPORT DESK
@@ -575,11 +585,11 @@
                 <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
                     <button type="button" onclick="openGtechFormModal({ mode: 'scholarship' })" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-600 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/20 transition inline-flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-award"></i>
-                        <span>GTECH SCHOLARSHIP FORM</span>
+                        <span>GET DIRECT ADMISSION</span>
                     </button>
                     <button type="button" onclick="openGtechFormModal({ mode: 'application' })" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-sky-600/20 transition inline-flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-file-signature"></i>
-                        <span>GTECH APPLICATION FORM</span>
+                        <span>APPLY ENTRANCE EXAM</span>
                     </button>
                     <button type="button" onclick="openGtechFormModal({ mode: 'visiting' })" class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition inline-flex items-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-route"></i>
@@ -639,7 +649,7 @@
 
         <div class="mt-2.5 flex items-center justify-between gap-2">
             <button type="button" onclick="closeEarlyOfferPopup(); openGtechFormModal({ mode: 'scholarship' });" class="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:opacity-95 text-slate-950 font-black text-[11px] transition cursor-pointer">
-                Check Scholarship Now
+                Get Direct Admission
             </button>
             <button type="button" onclick="closeEarlyOfferPopup(); openStudentDashboardModal('referral');" class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[10px] transition cursor-pointer">
                 Referral Rules
@@ -754,7 +764,7 @@
                         Gtech Admissions • Official Student Form
                     </span>
                     <h3 id="gtech-form-title" class="text-sm sm:text-lg font-black tracking-tight leading-snug">
-                        GTECH SCHOLARSHIP FORM
+                        GET DIRECT ADMISSION FORM
                     </h3>
                 </div>
                 <button type="button" onclick="closeScholarshipApplicationModal()" aria-label="Close application form" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-rose-500 text-white font-black flex items-center justify-center text-sm transition shrink-0 cursor-pointer">
@@ -815,14 +825,9 @@
                             <i class="fa-solid fa-hands-helping text-emerald-600 mr-1"></i>Request Type *
                         </label>
                         <select id="guide-assistance" required class="w-full bg-white border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-500">
-                            <option value="Scholarship Based on Marks">Scholarship Based on Marks</option>
-                            <option value="Entrance Exam Application">Entrance Exam Application</option>
-                            <option value="Visiting Application">Visiting Application</option>
-                            <option value="Education Loan Apply Now">Education Loan Apply Now</option>
+                            <option value="Get Direct Admission">Get Direct Admission</option>
+                            <option value="Apply Entrance Exam">Apply Entrance Exam</option>
                             <option value="EAMCET Counselling Help">EAMCET Counselling Help</option>
-                            <option value="Apply Management Quota">Apply Management Quota</option>
-                            <option value="Get Expert Application Help">Get Expert Application Help</option>
-                            <option value="Admission Guidance">Admission Guidance</option>
                         </select>
                     </div>
                 </div>
@@ -975,7 +980,7 @@
                                 Hello, Student!
                             </p>
                             <p class="text-xs text-slate-600">
-                                Track your applied scholarship universities, fee structure, approved scholarship, and admission status.
+                                Track your direct admission universities, fee structure, approved scholarship, and admission status.
                             </p>
                         </div>
                         <div class="shrink-0 px-4 py-3 rounded-2xl bg-white border border-indigo-200 shadow-xs text-left sm:text-right">
@@ -1011,12 +1016,12 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h4 class="font-black text-xs sm:text-sm uppercase tracking-wider text-indigo-800 flex items-center gap-2">
-                                    <i class="fa-solid fa-building-columns"></i> 1. Applied Scholarship Universities
+                                    <i class="fa-solid fa-building-columns"></i> 1. Direct Admission Universities
                                 </h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">University-wise applications. Click <strong>Status</strong> to view fee structure, scholarship status &amp; admin-approved scholarship amount.</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Direct admission applications. Click <strong>Status</strong> to view fee structure, scholarship status &amp; admin-approved scholarship amount.</p>
                             </div>
                             <button type="button" onclick="closeStudentDashboardModal(); openGtechFormModal({ mode: 'scholarship' });" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold shadow-xs transition cursor-pointer">
-                                + Apply University Scholarship
+                                + Get Direct Admission
                             </button>
                         </div>
 
@@ -1027,9 +1032,9 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h4 class="font-black text-xs sm:text-sm uppercase tracking-wider text-sky-800 flex items-center gap-2">
-                                    <i class="fa-solid fa-route"></i> 2. Admission Status of Applied Universities
+                                    <i class="fa-solid fa-route"></i> 2. Direct Admission Status
                                 </h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Live admission progress for each university you have applied to.</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Live direct admission progress for each university you have applied to.</p>
                             </div>
                             <span id="dash-current-stage-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Active</span>
                         </div>
@@ -1480,17 +1485,17 @@
 
                 await postMailApi({
                     action: 'send-notification',
-                    to: session.email,
-                    adminEmail: 'admin@gtechadmissions.com',
-                    subject: `Welcome to Gtech Admissions — Your ID: ${session.gtech_id}`,
-                    text: `Welcome ${session.name}! Your Gtech ID is ${session.gtech_id}.`,
-                    eventType: 'new_student_registered',
+                    to: 'admin@gtechadmissions.com',
+                    eventType: 'new_student_registered_admin',
+                    subject: `New Student Registration • ${session.name} (${session.gtech_id})`,
+                    text: `A new student has registered on Gtech Admissions.`,
                     details: {
-                        full_name: session.name,
+                        student_name: session.name,
                         gtech_id: session.gtech_id,
+                        phone_number: session.phone,
+                        marks_applied: 'Not Provided (Registration)',
                         email: session.email,
-                        phone: session.phone,
-                        referral: session.referral || 'None'
+                        referral_code: session.referral || 'None'
                     }
                 }).catch(() => {});
 
@@ -1548,7 +1553,7 @@
                 if (titleEl) titleEl.textContent = prefillName ? `GTECH APPLICATION FORM — ${prefillName.toUpperCase()}` : 'GTECH APPLICATION FORM';
                 if (bannerEl) bannerEl.textContent = 'Complete this Gtech Application Form. After submitting, a pop-up will confirm that our expert will reach you within 10 minutes to help apply your application.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-file-pen text-sky-600 mr-1"></i>Entrance Exam / University';
-                if (assistSelect) assistSelect.value = 'Entrance Exam Application';
+                if (assistSelect) assistSelect.value = 'Apply Entrance Exam';
                 if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT APPLICATION FORM';
             } else if (mode === 'visiting') {
                 if (headerEl) headerEl.className = 'bg-gradient-to-r from-emerald-700 via-teal-600 to-sky-600 px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-white';
@@ -1556,7 +1561,7 @@
                 if (titleEl) titleEl.textContent = 'GTECH VISITING APPLICATION FORM';
                 if (bannerEl) bannerEl.textContent = 'Submit your details for the Gtech Visiting Application Form to schedule a guided campus visit with our admissions team.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-route text-emerald-600 mr-1"></i>Preferred University / Campus';
-                if (assistSelect) assistSelect.value = 'Visiting Application';
+                if (assistSelect) assistSelect.value = 'Get Direct Admission';
                 if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT VISITING APPLICATION';
             } else if (mode === 'loan') {
                 if (headerEl) headerEl.className = 'bg-gradient-to-r from-teal-700 via-emerald-600 to-cyan-600 px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-white';
@@ -1564,16 +1569,16 @@
                 if (titleEl) titleEl.textContent = 'GTECH EDUCATION LOAN FORM';
                 if (bannerEl) bannerEl.textContent = 'Submit your details in the Gtech Education Loan Form for tuition and hostel loan guidance.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-building-columns text-emerald-600 mr-1"></i>University / Institution Name';
-                if (assistSelect) assistSelect.value = 'Education Loan Apply Now';
+                if (assistSelect) assistSelect.value = 'Get Direct Admission';
                 if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT EDUCATION LOAN FORM';
             } else {
                 if (headerEl) headerEl.className = 'bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-white';
-                if (kickerEl) kickerEl.textContent = 'Merit & Marks Scholarship Desk';
-                if (titleEl) titleEl.textContent = prefillName ? `GTECH SCHOLARSHIP FORM — ${prefillName.toUpperCase()}` : 'GTECH SCHOLARSHIP FORM';
-                if (bannerEl) bannerEl.textContent = 'Submit your marks in the Gtech Scholarship Form to check scholarship slabs, fee concessions, and admission options.';
+                if (kickerEl) kickerEl.textContent = 'Direct Admission & Merit Desk';
+                if (titleEl) titleEl.textContent = prefillName ? `GET DIRECT ADMISSION — ${prefillName.toUpperCase()}` : 'GET DIRECT ADMISSION FORM';
+                if (bannerEl) bannerEl.textContent = 'Submit your details to get direct admission guidance, scholarship slab evaluation, and fee details.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-award text-indigo-600 mr-1"></i>Preferred University (Optional)';
-                if (assistSelect) assistSelect.value = 'Scholarship Based on Marks';
-                if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT SCHOLARSHIP FORM';
+                if (assistSelect) assistSelect.value = 'Get Direct Admission';
+                if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT DIRECT ADMISSION FORM';
             }
 
             const modal = document.getElementById('scholarship-app-modal');
@@ -1618,68 +1623,6 @@
                 popup.classList.remove('flex');
             }
         }
-
-        document.addEventListener('submit', async function(e) {
-            if (e.target && e.target.id === 'guidance-inquiry-form') {
-                e.preventDefault();
-                const name = document.getElementById('guide-name')?.value.trim() || '';
-                const phone = document.getElementById('guide-phone')?.value.trim() || '';
-                const email = document.getElementById('guide-email')?.value.trim().toLowerCase() || '';
-                const course = document.getElementById('guide-course')?.value || '';
-                const target = document.getElementById('guide-uni')?.value.trim() || '';
-                const assistance = document.getElementById('guide-assistance')?.value || '';
-                const inter1st = document.getElementById('guide-inter-1st')?.value.trim() || '';
-                const inter2nd = document.getElementById('guide-inter-2nd')?.value.trim() || '';
-                const interTotal = document.getElementById('guide-inter-total')?.value.trim() || '';
-                const pcm600 = document.getElementById('guide-pcm-600')?.value.trim() || '';
-                const jee = document.getElementById('guide-jee')?.value.trim() || '';
-                const eamcet = document.getElementById('guide-eamcet')?.value.trim() || '';
-
-                const session = getStoredStudentSession();
-                const gtechId = session?.gtech_id || getOrCreateGtechId(email);
-                const formTitle = document.getElementById('gtech-form-title')?.textContent.trim() || 'GTECH FORM';
-
-                const btn = document.getElementById('btn-submit-guidance');
-                if (btn) btn.disabled = true;
-
-                try {
-                    await postMailApi({
-                        action: 'send-notification',
-                        to: email || 'admin@gtechadmissions.com',
-                        adminEmail: 'admin@gtechadmissions.com',
-                        subject: `${formTitle} — ${name} (${gtechId})`,
-                        text: `Submitted ${formTitle} for ${name} (${gtechId}).`,
-                        eventType: 'form_submission',
-                        details: {
-                            form_name: formTitle,
-                            gtech_id: gtechId,
-                            student_name: name,
-                            phone,
-                            email,
-                            course,
-                            target_exam_or_university: target || 'Not Specified',
-                            request_type: assistance,
-                            inter_1st_year: inter1st || '-',
-                            inter_2nd_year: inter2nd || '-',
-                            inter_total: interTotal || '-',
-                            pcm_out_of_600: pcm600 || '-',
-                            jee_score: jee || '-',
-                            eamcet_rank: eamcet || '-'
-                        }
-                    });
-                } catch (_) {}
-
-                if (btn) btn.disabled = false;
-                closeScholarshipApplicationModal();
-                showHomePortalView();
-
-                if (currentFormMode === 'application') {
-                    openExpertCallbackPopup(target || 'Entrance Exam');
-                } else if (typeof showToast === 'function') {
-                    showToast('Submitted!', `${formTitle} received (${gtechId}). Expert will reach out shortly.`);
-                }
-            }
-        }, true);
 
         const originalOpenStudentDashboardModal = window.openStudentDashboardModal;
         window.openStudentDashboardModal = function(tabName = 'dashboard') {
@@ -1728,19 +1671,18 @@
                 const card = el.closest('article, .bg-white, [class*="rounded-"]');
                 const cardText = (card?.textContent || '').toLowerCase();
                 const isExamCard =
+                    cardText.includes('entrance exam') ||
                     cardText.includes('eamcet') ||
                     cardText.includes('jee') ||
                     cardText.includes('bitsat') ||
-                    cardText.includes('wbjee') ||
-                    cardText.includes('entrance exam') ||
-                    cardText.includes('application fee');
+                    cardText.includes('wbjee');
 
                 if (isExamCard && (text.includes('scholarship') || text.includes('apply') || text.includes('form'))) {
                     const examTitle =
                         card?.querySelector('h3, h4')?.textContent?.trim() ||
                         card?.textContent?.split('\n').map(s => s.trim()).find(Boolean) ||
                         'Entrance Exam';
-                    el.textContent = 'Apply Now';
+                    el.innerHTML = '<i class="fa-solid fa-file-pen"></i> Apply Now';
                     el.onclick = function(ev) {
                         ev.preventDefault();
                         ev.stopPropagation();

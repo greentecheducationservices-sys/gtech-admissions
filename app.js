@@ -65,6 +65,10 @@ const state = {
     budgetPerYear: null
 };
 
+function isSearchEngineBot() {
+    return /googlebot|bingbot|yandex|duckduckbot|baiduspider|slurp/i.test(navigator.userAgent || '');
+}
+
 function readIdMap() {
     try {
         return JSON.parse(localStorage.getItem(ID_MAP_KEY) || '{}') || {};
@@ -160,7 +164,7 @@ function syncPageScreenVisibility(forceShowHome = false) {
     if (!authScreen && !homeContent) return;
 
     const hasSession = Boolean(state.currentStudent || localStorage.getItem(SESSION_KEY));
-    if (forceShowHome || hasSession) {
+    if (forceShowHome || hasSession || isSearchEngineBot()) {
         authScreen?.classList.add('hidden');
         homeContent?.classList.remove('hidden');
     } else {
@@ -901,11 +905,11 @@ function showToast(title, message, type = 'success') {
     msgEl.textContent = message;
 
     if (type === 'error') {
-        toast.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[100] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-rose-300 text-slate-900 shadow-2xl sm:max-w-sm transition-all duration-300';
+        toast.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[130] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-rose-300 text-slate-900 shadow-2xl sm:max-w-sm transition-all duration-300';
         icon.className = 'w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 font-bold text-sm';
         icon.textContent = '!';
     } else {
-        toast.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[100] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-emerald-300 text-slate-900 shadow-2xl sm:max-w-sm transition-all duration-300';
+        toast.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[130] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-emerald-300 text-slate-900 shadow-2xl sm:max-w-sm transition-all duration-300';
         icon.className = 'w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 font-bold text-sm';
         icon.textContent = '✓';
     }
@@ -1988,6 +1992,22 @@ function openScholarshipModal(uniName = '', assistanceType = '') {
         }
     }
 
+    if (typeof window.openGtechFormModal === 'function') {
+        const modeMap = {
+            'Apply Entrance Exam': 'application',
+            'EAMCET Counselling Help': 'application',
+            'Visiting Application': 'visiting',
+            'Education Loan': 'loan'
+        };
+        window.openGtechFormModal({
+            mode: modeMap[assistanceType] || 'scholarship',
+            targetName: uniName || ''
+        });
+        const assistSelect = document.getElementById('guide-assistance');
+        if (assistSelect && assistanceType) assistSelect.value = assistanceType;
+        return;
+    }
+
     const modal = document.getElementById('scholarship-app-modal');
     if (!modal) return;
 
@@ -1995,12 +2015,8 @@ function openScholarshipModal(uniName = '', assistanceType = '') {
     const assistSelect = document.getElementById('guide-assistance');
     const banner = document.getElementById('guide-mode-banner');
 
-    if (uniInput) {
-        uniInput.value = uniName || '';
-    }
-    if (assistSelect && assistanceType) {
-        assistSelect.value = assistanceType;
-    }
+    if (uniInput) uniInput.value = uniName || '';
+    if (assistSelect && assistanceType) assistSelect.value = assistanceType;
 
     populateCampusSelectForUniversity(uniName);
 
@@ -2047,6 +2063,8 @@ function prefillGuidanceFormWithStudent() {
 async function handleGuidanceSubmission(e) {
     e.preventDefault();
     const submitBtn = document.getElementById('btn-submit-guidance');
+    const submitLabelEl = document.getElementById('btn-submit-guidance-label');
+    const previousBtnText = submitLabelEl?.textContent || 'SUBMIT APPLICATION';
     if (submitBtn && submitBtn.dataset.submitting === 'true') return;
 
     const name = document.getElementById('guide-name').value.trim();
@@ -2061,7 +2079,11 @@ async function handleGuidanceSubmission(e) {
     const preferredUni = selectedCampus
         ? `${rawUni || 'University'} (${selectedCampus} Campus)`
         : rawUni;
-    const assistanceType = document.getElementById('guide-assistance').value;
+
+    const modeMode = typeof currentFormMode !== 'undefined' ? currentFormMode : '';
+    let assistanceType = document.getElementById('guide-assistance').value;
+    if (modeMode === 'visiting') assistanceType = 'Visiting Application';
+    else if (modeMode === 'loan') assistanceType = 'Education Loan';
 
     const inter1st = document.getElementById('guide-inter-1st').value.trim();
     const inter2nd = document.getElementById('guide-inter-2nd').value.trim();
@@ -2108,8 +2130,7 @@ async function handleGuidanceSubmission(e) {
         if (submitBtn) {
             submitBtn.dataset.submitting = 'true';
             submitBtn.disabled = true;
-            const span = submitBtn.querySelector('span');
-            if (span) span.textContent = 'Submitting...';
+            if (submitLabelEl) submitLabelEl.textContent = 'Submitting...';
         }
 
         let { error } = await _supabase.from('inquiries').insert([payload]);
@@ -2149,23 +2170,28 @@ async function handleGuidanceSubmission(e) {
             status: 'Pending Callback'
         });
 
-        showToast(
-            'Application Submitted',
-            `Submitted under ${gtechId}! Our expert will reach you within 10 mins.`,
-            'success'
-        );
         e.target.reset();
         syncAssistanceTypeSelectOptions();
         document.getElementById('guide-inter-total').value = '';
         document.getElementById('guide-campus-wrap')?.classList.add('hidden');
         prefillGuidanceFormWithStudent();
         closeScholarshipApplicationModal();
+
+        const isExamOrAppForm = modeMode === 'application' || assistanceType === 'Apply Entrance Exam';
+        if (isExamOrAppForm && typeof openExpertCallbackPopup === 'function') {
+            openExpertCallbackPopup(payload.uni);
+        } else {
+            showToast(
+                'Application Submitted',
+                `Submitted under ${gtechId}! Our expert will reach you within 10 mins.`,
+                'success'
+            );
+        }
     } finally {
         if (submitBtn) {
             submitBtn.dataset.submitting = 'false';
             submitBtn.disabled = false;
-            const span = submitBtn.querySelector('span');
-            if (span) span.textContent = 'SUBMIT APPLICATION';
+            if (submitLabelEl) submitLabelEl.textContent = previousBtnText;
         }
     }
 }
@@ -3003,7 +3029,7 @@ function renderStudentDashboard() {
     const uniListEl = document.getElementById('applied-scholarship-universities-list');
 
     if (uniGroups.length === 0) {
-        uniListEl.innerHTML = `<p class="text-xs text-slate-500 p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100">No direct admission applications submitted yet. Click "+ Apply University Scholarship" to get started.</p>`;
+        uniListEl.innerHTML = `<p class="text-xs text-slate-500 p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100">No direct admission applications submitted yet. Click "+ Get Direct Admission" to get started.</p>`;
     } else {
         uniListEl.innerHTML = uniGroups.map(group => {
             const safeUni = group.uniName.replace(/'/g, "\\'");
@@ -3109,6 +3135,7 @@ async function openStudentDashboardModal(defaultTab = 'dashboard') {
         return;
     }
 
+    syncPageScreenVisibility(true);
     const myCode = getPersistentGtechIdForEmail(stu.email, stu.referral_code || stu.student_id || stu.id || '');
 
     await fetchInquiriesFromSupabase();
@@ -3238,6 +3265,7 @@ window.proceedWithScholarshipApplication = proceedWithScholarshipApplication;
 window.openScholarshipModal = openScholarshipModal;
 window.closeScholarshipApplicationModal = closeScholarshipApplicationModal;
 window.closeScholarshipModal = closeScholarshipModal;
+window.handleGuidanceSubmission = handleGuidanceSubmission;
 window.openAuthModal = openAuthModal;
 window.closeAuthModal = closeAuthModal;
 window.continueAfterAuth = continueAfterAuth;

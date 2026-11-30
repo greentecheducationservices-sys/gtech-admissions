@@ -3,14 +3,68 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Gtech Admissions | Admissions and Guidance Portal</title>
-    <meta name="description" content="Gtech Admissions — Admissions and Guidance Portal across 100+ universities, state universities, deemed universities, autonomous colleges, and engineering colleges with scholarship based on marks and free campus visiting.">
-    <meta name="keywords" content="Gtech Admissions, admissions and guidance portal, scholarship based on marks, visiting application, free campus visit, engineering admissions">
+    <title>Best B.Tech Admissions 2026–27 &amp; Top Universities | Gtech Admissions Ongole</title>
+    <meta name="description" content="Gtech Admissions — Best B.Tech admissions, direct engineering &amp; medical admissions, and top universities guidance in Ongole &amp; Andhra Pradesh. Check merit scholarships based on Inter, JEE &amp; AP EAMCET marks, free campus visits, and education loans.">
+    <meta name="keywords" content="best btech admissions, btech admission 2026, top universities for btech, direct btech admission, engineering admissions ongole, btech scholarship based on marks, gtech admissions, ap eamcet counselling guidance">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <link rel="canonical" href="https://gtechadmissions.com/">
 
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-gtech.png">
     <link rel="shortcut icon" href="/favicon-gtech.png">
     <link rel="apple-touch-icon" href="/favicon-gtech.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Gtech Admissions">
+    <meta property="og:title" content="Best B.Tech Admissions 2026–27 &amp; Top Universities | Gtech Admissions">
+    <meta property="og:description" content="Explore 100+ top universities for B.Tech admissions, merit scholarships based on marks, free campus visits, and education loan guidance.">
+    <meta property="og:url" content="https://gtechadmissions.com/">
+    <meta property="og:image" content="https://gtechadmissions.com/logo-gtech-full.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "EducationalOrganization",
+          "@id": "https://gtechadmissions.com/#organization",
+          "name": "Gtech Admissions — GreenTech Education Consultancy and Services",
+          "alternateName": "Gtech Admissions",
+          "url": "https://gtechadmissions.com/",
+          "logo": "https://gtechadmissions.com/favicon-gtech.png",
+          "image": "https://gtechadmissions.com/logo-gtech-full.png",
+          "description": "Admissions and guidance portal for B.Tech admissions, medical admissions, top universities across India, merit scholarships based on marks, campus visits, and education loans.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Ongole",
+            "addressRegion": "Andhra Pradesh",
+            "addressCountry": "IN"
+          },
+          "areaServed": ["Ongole", "Nellore", "Prakasam", "Andhra Pradesh", "Telangana", "India"]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How can I get the best B.Tech admission with a merit scholarship?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "On Gtech Admissions, students can compare 100+ State, Deemed, and Autonomous universities, check branch-wise tuition fees, and unlock merit scholarships based on Intermediate, PCM, JEE Mains, or AP EAMCET scores."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does Gtech Admissions provide free campus visits and education loan support?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Students can submit a Gtech Visiting Application Form to inspect university labs, hostels, and academics before admission, and apply for education loan assistance covering tuition and hostel fees."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -566,7 +620,18 @@
             <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
         </section>
 
-        <div id="universities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        <div id="universities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="bg-white rounded-3xl p-6 border border-sky-100 shadow-xs space-y-2">
+                <span class="text-[11px] font-extrabold uppercase text-sky-700">B.Tech Admissions 2026–27 • Merit Scholarships</span>
+                <h3 class="text-lg font-black text-slate-900">Top Engineering Universities in Andhra Pradesh, Tamil Nadu &amp; Karnataka</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Compare CSE, AI &amp; ML, Data Science, ECE, EEE, and Mechanical B.Tech programs across Deemed, State, and Autonomous universities with tuition fee concessions based on Inter, PCM, JEE, and AP EAMCET ranks.</p>
+            </article>
+            <article class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-xs space-y-2">
+                <span class="text-[11px] font-extrabold uppercase text-emerald-700">Top Universities Across India</span>
+                <h3 class="text-lg font-black text-slate-900">Direct B.Tech &amp; Medical Admissions — Gujarat, Maharashtra, UP &amp; Telangana</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Explore partner institutions across India with merit-based fee guidance, campus visiting support, and education loan assistance.</p>
+            </article>
+        </div>
     </main>
 
     <!-- Bottom Action Strip -->
@@ -1704,6 +1769,11 @@
             const existingSession = getStoredStudentSession();
             if (existingSession && existingSession.email) {
                 goToHomePage(existingSession);
+            }
+
+            const isSearchCrawler = /googlebot|bingbot|yandex|duckduckbot|baiduspider|slurp/i.test(navigator.userAgent);
+            if (isSearchCrawler) {
+                showHomePortalView();
             }
 
             const grid = document.getElementById('universities-grid');

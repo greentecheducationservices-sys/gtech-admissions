@@ -9,9 +9,12 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
     <link rel="canonical" href="https://gtechadmissions.com/">
 
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-gtech.png">
-    <link rel="shortcut icon" href="/favicon-gtech.png">
-    <link rel="apple-touch-icon" href="/favicon-gtech.png">
+    <!-- Google Search & Browser Favicons (Must be square >= 48x48px) -->
+    <link rel="icon" href="https://gtechadmissions.com/favicon-gtech.png" type="image/png" sizes="48x48">
+    <link rel="icon" href="https://gtechadmissions.com/favicon-gtech.png" type="image/png" sizes="96x96">
+    <link rel="icon" href="https://gtechadmissions.com/favicon-gtech.png" type="image/png" sizes="192x192">
+    <link rel="shortcut icon" href="https://gtechadmissions.com/favicon-gtech.png" type="image/png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://gtechadmissions.com/favicon-gtech.png">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Gtech Admissions">
@@ -25,12 +28,27 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "WebSite",
+          "@id": "https://gtechadmissions.com/#website",
+          "url": "https://gtechadmissions.com/",
+          "name": "Gtech Admissions",
+          "alternateName": ["Gtech Admissions Ongole", "GreenTech Education Consultancy and Services"],
+          "publisher": {
+            "@id": "https://gtechadmissions.com/#organization"
+          }
+        },
+        {
           "@type": "EducationalOrganization",
           "@id": "https://gtechadmissions.com/#organization",
           "name": "Gtech Admissions — GreenTech Education Consultancy and Services",
           "alternateName": "Gtech Admissions",
           "url": "https://gtechadmissions.com/",
-          "logo": "https://gtechadmissions.com/favicon-gtech.png",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://gtechadmissions.com/favicon-gtech.png",
+            "width": 192,
+            "height": 192
+          },
           "image": "https://gtechadmissions.com/logo-gtech-full.png",
           "description": "Admissions and guidance portal for B.Tech admissions, medical admissions, top universities across India, merit scholarships based on marks, campus visits, and education loans.",
           "address": {
@@ -1293,14 +1311,6 @@
             return sessionPayload;
         }
 
-        function handleStudentLogout() {
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            const dashBtn = document.getElementById('header-dashboard-btn');
-            const loginBtn = document.getElementById('header-login-btn');
-            if (dashBtn) dashBtn.classList.add('hidden');
-            if (loginBtn) loginBtn.classList.remove('hidden');
-        }
-
         function syncStudentIdentityUI(studentData) {
             const session = studentData || getStoredStudentSession();
             if (!session) return null;
@@ -1688,27 +1698,6 @@
                 popup.classList.remove('flex');
             }
         }
-
-        const originalOpenStudentDashboardModal = window.openStudentDashboardModal;
-        window.openStudentDashboardModal = function(tabName = 'dashboard') {
-            const session = getStoredStudentSession();
-            showHomePortalView();
-            if (session) {
-                syncStudentIdentityUI(session);
-            }
-            if (typeof originalOpenStudentDashboardModal === 'function') {
-                originalOpenStudentDashboardModal(tabName);
-            } else {
-                const modal = document.getElementById('student-dashboard-modal');
-                if (modal) {
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                }
-                if (typeof switchDashboardSection === 'function') {
-                    switchDashboardSection(tabName);
-                }
-            }
-        };
 
         function closeEarlyOfferPopup() {
             sessionStorage.setItem('gtech_early_offer_dismissed', '1');

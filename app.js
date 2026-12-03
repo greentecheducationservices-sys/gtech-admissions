@@ -8,6 +8,7 @@ const MAIL_NOTIFY_URL = window.GTECH_MAIL_API || '/api/mail';
 const EARLY_OFFER_DEADLINE_ISO = '2027-03-16T23:59:59+05:30';
 const SESSION_KEY = 'gtech_student_session';
 const ID_MAP_KEY = 'gtech_id_by_email';
+const REGISTERED_KEY = 'gtech_registered_students';
 
 const SCH_OPTION_LABELS = {
     inter: {
@@ -83,6 +84,21 @@ function writeIdMap(map) {
     } catch (_) {}
 }
 
+function recordRegisteredStudent(profile) {
+    const email = String(profile?.email || '').trim().toLowerCase();
+    if (!email) return;
+    try {
+        const current = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '{}') || {};
+        current[email] = {
+            ...(current[email] || {}),
+            ...profile,
+            email,
+            gtech_id: profile.gtech_id || profile.student_id || current[email]?.gtech_id || getPersistentGtechIdForEmail(email)
+        };
+        localStorage.setItem(REGISTERED_KEY, JSON.stringify(current));
+    } catch (_) {}
+}
+
 function getPersistentGtechIdForEmail(email, preferredId = '') {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPref = String(preferredId || '').trim().toUpperCase();
@@ -152,6 +168,7 @@ function saveStudentSession(rawProfile) {
     const normalized = normalizeStudentProfile(rawProfile);
     if (!normalized) return null;
     state.currentStudent = normalized;
+    recordRegisteredStudent(normalized);
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
     } catch (_) {}
@@ -1105,6 +1122,26 @@ function getStartingFeeForUniversity(uni) {
 function ensureTopUniversitiesContainer() {
     let section = document.getElementById('gtech-top-universities-section');
     if (section) return section;
+
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+        const aboutContainer = aboutSection.querySelector('.max-w-7xl') || aboutSection;
+        section = document.createElement('div');
+        section.id = 'gtech-top-universities-section';
+        section.className = 'pt-1';
+        section.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-3.5">
+                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-crown text-amber-500"></i>
+                    <span>Gtech Top Universities</span>
+                </h3>
+                <a href="#universities" class="text-xs font-extrabold text-sky-700 hover:underline">View All &rarr;</a>
+            </div>
+            <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
+        `;
+        aboutContainer.appendChild(section);
+        return section;
+    }
 
     const grid = document.getElementById('universities-grid');
     if (!grid || !grid.parentNode) return null;
@@ -2286,8 +2323,14 @@ async function isEmailAlreadyRegistered(email) {
         .select('id, email')
         .eq('email', email)
         .maybeSingle();
-    if (error) return false;
-    return Boolean(data && data.email);
+    if (!error && data && data.email) return true;
+
+    try {
+        const regMap = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '{}') || {};
+        return Boolean(regMap[String(email || '').trim().toLowerCase()]);
+    } catch (_) {
+        return false;
+    }
 }
 
 async function requestEmailOtp(email, purpose, extra = {}) {

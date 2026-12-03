@@ -198,7 +198,7 @@
                                     <i class="fa-solid fa-envelope-open-text"></i>
                                 </div>
                                 <h2 class="text-xl sm:text-3xl font-black text-[#0c2d57]">Login</h2>
-                                <p class="text-[11px] sm:text-xs text-slate-500 font-semibold">Login with your Gmail OTP</p>
+                                <p class="text-[11px] sm:text-xs text-slate-500 font-semibold">Registered students login with Gmail OTP</p>
                             </div>
 
                             <form id="first-login-form" onsubmit="handleFirstLoginSendOtp(event)" class="space-y-2.5 sm:space-y-3.5">
@@ -206,7 +206,7 @@
                                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm">
                                         <i class="fa-solid fa-envelope"></i>
                                     </span>
-                                    <input type="email" id="first-login-email" required placeholder="Enter your Gmail (name@gmail.com)" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl sm:rounded-2xl pl-10 pr-3.5 py-2.5 sm:py-3.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-600 transition">
+                                    <input type="email" id="first-login-email" required placeholder="Enter registered Gmail (name@gmail.com)" class="w-full bg-slate-50/70 border border-slate-200 rounded-xl sm:rounded-2xl pl-10 pr-3.5 py-2.5 sm:py-3.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-600 transition">
                                 </div>
 
                                 <div class="flex items-center justify-between text-[11px] sm:text-xs px-1">
@@ -214,7 +214,7 @@
                                         <input type="checkbox" id="first-login-remember" checked class="rounded text-sky-600 focus:ring-0">
                                         <span>Remember Me</span>
                                     </label>
-                                    <span class="text-[10px] sm:text-[11px] font-bold text-[#16a34a]">Gmail OTP</span>
+                                    <span class="text-[10px] sm:text-[11px] font-bold text-[#16a34a]">Registered Only</span>
                                 </div>
 
                                 <p id="first-login-error" class="hidden text-[11px] sm:text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5"></p>
@@ -421,7 +421,7 @@
         </div>
     </section>
 
-    <!-- ABOUT GTECH WITH CAROUSEL & 4 SERVICE CARDS -->
+    <!-- ABOUT GTECH WITH CAROUSEL & GTECH TOP UNIVERSITIES -->
     <section id="about" class="py-10 sm:py-14 bg-white border-b border-sky-100">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto space-y-1.5 mb-6 sm:mb-8">
@@ -432,7 +432,7 @@
                 </p>
             </div>
 
-            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-sky-100 bg-sky-50 mb-8 sm:mb-12 shadow-lg">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-sky-100 bg-sky-50 mb-8 sm:mb-10 shadow-lg">
                 <div id="about-carousel" class="relative aspect-[5/2] sm:aspect-auto sm:h-96 w-full flex transition-transform duration-700 bg-sky-100">
                     <div class="w-full h-full shrink-0 bg-sky-100 animate-pulse"></div>
                 </div>
@@ -440,74 +440,16 @@
                 <button type="button" onclick="nextSlide()" aria-label="Next slide" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20">❯</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                <div onclick="openGtechFormModal({ mode: 'scholarship' })" class="group relative p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-indigo-50/90 to-white border border-indigo-100 hover:border-indigo-400 cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg group-hover:scale-105 transition">
-                                <i class="fa-solid fa-award"></i>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Direct Admission</span>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">Get Direct Admission</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Check scholarship slabs, branch-wise concessions, tuition per year, and 4-year fee structure.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-indigo-100 flex items-center justify-between text-[11px] font-bold text-indigo-700">
-                        <span>Gtech Scholarship Form</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
+            <!-- Gtech Top Universities (Placed in place of the removed 4-card block) -->
+            <div id="gtech-top-universities-section" class="pt-1">
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-500"></i>
+                        <span>Gtech Top Universities</span>
+                    </h3>
+                    <a href="#universities" class="text-xs font-extrabold text-sky-700 hover:underline">View All &rarr;</a>
                 </div>
-
-                <div onclick="openGtechFormModal({ mode: 'visiting' })" class="group relative p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-sky-50/90 to-white border border-sky-100 hover:border-sky-400 cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg group-hover:scale-105 transition">
-                                <i class="fa-solid fa-route"></i>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Campus Visit</span>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">Visiting Application</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Plan a guided campus visit to explore labs, hostels, and academics before admission.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-sky-100 flex items-center justify-between text-[11px] font-bold text-sky-700">
-                        <span>Gtech Visiting Application Form</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
-
-                <div onclick="document.getElementById('universities').scrollIntoView({behavior:'smooth'})" class="group relative p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-amber-50/80 to-white border border-amber-100 hover:border-amber-400 cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg group-hover:scale-105 transition">
-                                <i class="fa-solid fa-university"></i>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">100+ Institutions</span>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">100+ Universities &amp; Colleges</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">State Universities, Deemed Universities, Autonomous Colleges &amp; Engineering Colleges.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-amber-100 flex items-center justify-between text-[11px] font-bold text-amber-700">
-                        <span>Explore Institutions</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
-
-                <div onclick="openGtechFormModal({ mode: 'loan' })" class="group relative p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-emerald-50/90 to-white border border-emerald-100 hover:border-emerald-400 cursor-pointer transition-all duration-300 shadow-sm hover:shadow-md flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg group-hover:scale-105 transition">
-                                <i class="fa-solid fa-building-columns"></i>
-                            </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Loan Support</span>
-                        </div>
-                        <h3 class="font-extrabold text-slate-900 text-sm leading-snug">Education Loan Apply Now</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Apply for education loan guidance covering tuition fees and campus hostel expenses.</p>
-                    </div>
-                    <div class="pt-4 mt-4 border-t border-emerald-100 flex items-center justify-between text-[11px] font-bold text-emerald-700">
-                        <span>Education Loan Apply Now</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </div>
-                </div>
+                <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
             </div>
         </div>
     </section>
@@ -626,18 +568,8 @@
         </div>
     </section>
 
-    <!-- Gtech Top Universities (4 Advertisement Cards) + Universities / Entrance Exams Grid -->
+    <!-- Universities / Entrance Exams Grid -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14">
-        <section id="gtech-top-universities-section" class="mb-6">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h2 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-500"></i>
-                    <span>Gtech Top Universities</span>
-                </h2>
-            </div>
-            <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
-        </section>
-
         <div id="universities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <article class="bg-white rounded-3xl p-6 border border-sky-100 shadow-xs space-y-2">
                 <span class="text-[11px] font-extrabold uppercase text-sky-700">B.Tech Admissions 2026–27 • Merit Scholarships</span>
@@ -653,7 +585,7 @@
     </main>
 
     <!-- Bottom Action Strip -->
-    <section id="apply" class="py-12 sm:py-16 bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border-t border-sky-100">
+    <section id="apply" class="py-12 sm:py-16 bg-gradient-to-r from-indigo-5 via-sky-50 to-emerald-50 border-t border-sky-100">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-indigo-100 rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-4">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -1234,11 +1166,69 @@
     <script>
         const SESSION_STORAGE_KEY = 'gtech_student_session';
         const GTECH_ID_MAP_KEY = 'gtech_id_by_email';
+        const REGISTERED_STUDENTS_KEY = 'gtech_registered_students';
 
         let gtechAuthOtpToken = '';
         let gtechAuthPending = null;
         let gtechAuthTimer = null;
         let currentFormMode = 'scholarship';
+
+        function getRegisteredStudentsMap() {
+            try {
+                return JSON.parse(localStorage.getItem(REGISTERED_STUDENTS_KEY) || '{}') || {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveRegisteredStudentRecord(student) {
+            const email = String(student?.email || '').trim().toLowerCase();
+            if (!email) return;
+            const map = getRegisteredStudentsMap();
+            map[email] = {
+                ...(map[email] || {}),
+                ...student,
+                email,
+                gtech_id: student.gtech_id || map[email]?.gtech_id || getOrCreateGtechId(email),
+                registeredAt: map[email]?.registeredAt || Date.now()
+            };
+            try {
+                localStorage.setItem(REGISTERED_STUDENTS_KEY, JSON.stringify(map));
+            } catch (_) {}
+        }
+
+        async function isEmailRegistered(email) {
+            const normalized = String(email || '').trim().toLowerCase();
+            if (!normalized) return null;
+
+            const localMap = getRegisteredStudentsMap();
+            if (localMap[normalized]) {
+                return localMap[normalized];
+            }
+
+            const existingSession = getStoredStudentSession();
+            if (existingSession && String(existingSession.email || '').toLowerCase() === normalized) {
+                return existingSession;
+            }
+
+            // Optional Supabase lookup if `supabase` client instance is initialized by app.js
+            try {
+                const sb = window.supabaseClient || window.sb;
+                if (sb && typeof sb.from === 'function') {
+                    const { data } = await sb
+                        .from('students')
+                        .select('email, name, phone, gtech_id')
+                        .ilike('email', normalized)
+                        .limit(1);
+                    if (Array.isArray(data) && data.length > 0) {
+                        saveRegisteredStudentRecord(data[0]);
+                        return data[0];
+                    }
+                }
+            } catch (_) {}
+
+            return null;
+        }
 
         function getStoredStudentSession() {
             try {
@@ -1305,10 +1295,20 @@
                 loginAt: studentData?.loginAt || Date.now()
             };
 
+            saveRegisteredStudentRecord(sessionPayload);
+
             try {
                 localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionPayload));
             } catch (_) {}
             return sessionPayload;
+        }
+
+        function handleStudentLogout() {
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            const dashBtn = document.getElementById('header-dashboard-btn');
+            const loginBtn = document.getElementById('header-login-btn');
+            if (dashBtn) dashBtn.classList.add('hidden');
+            if (loginBtn) loginBtn.classList.remove('hidden');
         }
 
         function syncStudentIdentityUI(studentData) {
@@ -1442,15 +1442,27 @@
             }
 
             errEl?.classList.add('hidden');
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending OTP...</span>'; }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Checking account...</span>'; }
 
             try {
-                const gtechId = getOrCreateGtechId(email);
+                const registeredStudent = await isEmailRegistered(email);
+                if (!registeredStudent) {
+                    document.getElementById('first-login-otp-box')?.classList.add('hidden');
+                    if (errEl) {
+                        errEl.innerHTML = 'This Gmail is not registered yet. Please <button type="button" onclick="switchFirstScreenMode(\'register\')" class="underline font-black">Register Now</button> first.';
+                        errEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending OTP...</span>';
+                const gtechId = registeredStudent.gtech_id || getOrCreateGtechId(email);
                 const res = await postMailApi({ action: 'send-otp', email, purpose: 'login', gtechId });
                 gtechAuthOtpToken = res.otpToken || '';
                 gtechAuthPending = {
                     email,
-                    name: email.split('@')[0],
+                    name: registeredStudent.name || email.split('@')[0],
+                    phone: registeredStudent.phone || '',
                     gtech_id: gtechId
                 };
 
@@ -1757,6 +1769,7 @@
 
             const existingSession = getStoredStudentSession();
             if (existingSession && existingSession.email) {
+                saveRegisteredStudentRecord(existingSession);
                 goToHomePage(existingSession);
             }
 

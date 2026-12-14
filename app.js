@@ -1261,14 +1261,6 @@
         return section;
     }
 
-    function hasLocalAdminTopUniversities() {
-        try {
-            return localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY) !== null;
-        } catch (_) {
-            return false;
-        }
-    }
-
     function readAdminTopUniversitiesLocal() {
         try {
             const raw = localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY);
@@ -1280,8 +1272,41 @@
         }
     }
 
+    function dedupeTopUniversityItems(items) {
+        const seen = new Set();
+        const result = [];
+
+        (Array.isArray(items) ? items : []).forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const idKey = String(item.university_id ?? item.id ?? '').trim().toLowerCase();
+            const nameKey = String(item.name ?? item.university_name ?? '').trim().toLowerCase();
+
+            const matchedFull = state.universities.find(u => {
+                const uId = String(u?.id ?? '').trim().toLowerCase();
+                const uName = String(u?.name ?? '').trim().toLowerCase();
+                return (idKey && uId === idKey) || (nameKey && uName === nameKey);
+            });
+
+            const canonicalId = String(matchedFull?.id ?? item.university_id ?? item.id ?? '').trim().toLowerCase();
+            const canonicalName = String(matchedFull?.name ?? item.name ?? item.university_name ?? '').trim().toLowerCase();
+
+            const compositeKey = `${canonicalId}::${canonicalName}`;
+            if ((canonicalId && seen.has(`id:${canonicalId}`)) || (canonicalName && seen.has(`name:${canonicalName}`)) || seen.has(compositeKey)) {
+                return;
+            }
+
+            if (canonicalId) seen.add(`id:${canonicalId}`);
+            if (canonicalName) seen.add(`name:${canonicalName}`);
+            seen.add(compositeKey);
+
+            result.push(item);
+        });
+
+        return result;
+    }
+
     function setTopUniversitiesByAdmin(list) {
-        const clean = Array.isArray(list) ? list.filter(Boolean) : [];
+        const clean = dedupeTopUniversityItems(Array.isArray(list) ? list.filter(Boolean) : []);
         try {
             localStorage.setItem(TOP_UNIVERSITIES_ADMIN_KEY, JSON.stringify(clean));
         } catch (_) {}
@@ -1291,6 +1316,7 @@
 
     async function fetchTopUniversitiesFromSupabase() {
         let ads = [];
+        let hasExplicitAdminSelection = false;
 
         try {
             if (_supabase) {
@@ -1299,13 +1325,17 @@
                     .select('*')
                     .order('ad_order', { ascending: true });
 
-                if (!error && Array.isArray(dedicatedRows) && dedicatedRows.length > 0) {
-                    ads = dedicatedRows.filter(r => r && r.is_active !== false);
+                if (!error && Array.isArray(dedicatedRows)) {
+                    const activeDedicated = dedicatedRows.filter(r => r && r.is_active !== false);
+                    if (activeDedicated.length > 0) {
+                        ads = activeDedicated;
+                        hasExplicitAdminSelection = true;
+                    }
                 }
             }
         } catch (_) {}
 
-        if (ads.length === 0 && Array.isArray(state.universities) && state.universities.length > 0) {
+        if (!hasExplicitAdminSelection && Array.isArray(state.universities) && state.universities.length > 0) {
             const flagged = state.universities
                 .filter(u =>
                     u.is_top_university === true ||
@@ -1314,28 +1344,27 @@
                     Number(u.top_ad_order || u.top_rank || 0) > 0
                 )
                 .sort((a, b) => Number(a.top_ad_order || a.top_rank || 99) - Number(b.top_ad_order || b.top_rank || 99));
+
             if (flagged.length > 0) {
                 ads = flagged;
+                hasExplicitAdminSelection = true;
             }
         }
 
-        if (ads.length === 0) {
+        if (!hasExplicitAdminSelection) {
             const localAdmin = readAdminTopUniversitiesLocal();
             if (localAdmin !== null) {
                 ads = localAdmin.filter(r => r && r.is_active !== false);
-                ads.sort((a, b) => Number(a?.ad_order ?? 999) - Number(b?.ad_order ?? 999));
-                state.topUniversities = ads.slice(0, 8);
-                renderTopUniversitiesSection();
-                return;
+                hasExplicitAdminSelection = true;
             }
         }
 
-        if (ads.length === 0 && Array.isArray(state.universities) && state.universities.length > 0) {
+        if (!hasExplicitAdminSelection && Array.isArray(state.universities) && state.universities.length > 0) {
             ads = state.universities.filter(u => !isEntranceExamOnlyMode(u)).slice(0, 4);
         }
 
-        ads.sort((a, b) => Number(a?.ad_order ?? 999) - Number(b?.ad_order ?? 999));
-        state.topUniversities = ads.slice(0, 8);
+        ads.sort((a, b) => Number(a?.ad_order ?? a?.top_ad_order ?? a?.top_rank ?? 999) - Number(b?.ad_order ?? b?.top_ad_order ?? b?.top_rank ?? 999));
+        state.topUniversities = dedupeTopUniversityItems(ads).slice(0, 8);
         renderTopUniversitiesSection();
     }
 
@@ -1384,7 +1413,7 @@
         const badgeEl = document.getElementById('top-uni-admin-badge');
         if (!topGrid) return;
 
-        const topItems = (state.topUniversities || []).filter(Boolean).slice(0, 8);
+        const topItems = dedupeTopUniversityItems(state.topUniversities || []).slice(0, 8);
         if (badgeEl) {
             badgeEl.innerHTML = `<i class="fa-solid fa-star text-amber-300 mr-1"></i> ${topItems.length} Top Pick${topItems.length === 1 ? '' : 's'}`;
         }

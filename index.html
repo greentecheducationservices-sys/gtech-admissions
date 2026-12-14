@@ -421,7 +421,7 @@
         </div>
     </section>
 
-    <!-- ABOUT GTECH WITH CAROUSEL & GTECH TOP UNIVERSITIES -->
+    <!-- ABOUT GTECH WITH CAROUSEL & ADMIN-CONTROLLED GTECH TOP UNIVERSITIES -->
     <section id="about" class="py-10 sm:py-14 bg-white border-b border-sky-100">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto space-y-1.5 mb-6 sm:mb-8">
@@ -432,7 +432,7 @@
                 </p>
             </div>
 
-            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-sky-100 bg-sky-50 mb-8 sm:mb-10 shadow-lg">
+            <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-sky-100 bg-sky-50 mb-10 sm:mb-12 shadow-lg">
                 <div id="about-carousel" class="relative aspect-[5/2] sm:aspect-auto sm:h-96 w-full flex transition-transform duration-700 bg-sky-100">
                     <div class="w-full h-full shrink-0 bg-sky-100 animate-pulse"></div>
                 </div>
@@ -440,16 +440,39 @@
                 <button type="button" onclick="nextSlide()" aria-label="Next slide" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20">❯</button>
             </div>
 
-            <!-- Gtech Top Universities (Placed in place of the removed 4-card block) -->
-            <div id="gtech-top-universities-section" class="pt-1">
-                <div class="flex items-center justify-between gap-2 mb-3.5">
-                    <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-crown text-amber-500"></i>
-                        <span>Gtech Top Universities</span>
-                    </h3>
-                    <a href="#universities" class="text-xs font-extrabold text-sky-700 hover:underline">View All &rarr;</a>
+            <!-- ATTRACTIVE ADMIN-CONTROLLED GTECH TOP UNIVERSITIES SHOWCASE -->
+            <div id="gtech-top-universities-section" class="relative rounded-3xl p-5 sm:p-8 bg-gradient-to-br from-[#083d77] via-[#0c2d57] to-[#0f5132] text-white shadow-2xl border border-amber-300/40 overflow-hidden">
+                <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-emerald-400/15 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-widest">
+                            <i class="fa-solid fa-crown text-amber-300"></i>
+                            <span>Admin Curated • 2026–27 Admissions</span>
+                        </div>
+                        <h3 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-emerald-200">
+                                GTECH TOP UNIVERSITIES
+                            </span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-sky-100/90 font-medium max-w-2xl">
+                            Handpicked premier universities for B.Tech &amp; Medical admissions with merit scholarships, campus visits, and direct admission priority.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span id="top-uni-admin-badge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-[11px] font-bold text-amber-200">
+                            <i class="fa-solid fa-star text-amber-300 mr-1"></i> Featured Picks
+                        </span>
+                        <a href="#universities" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-md transition flex items-center gap-1.5">
+                            <span>Explore All</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
                 </div>
-                <div id="gtech-top-universities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
+
+                <div id="gtech-top-universities-grid" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"></div>
             </div>
         </div>
     </section>
@@ -585,7 +608,7 @@
     </main>
 
     <!-- Bottom Action Strip -->
-    <section id="apply" class="py-12 sm:py-16 bg-gradient-to-r from-indigo-5 via-sky-50 to-emerald-50 border-t border-sky-100">
+    <section id="apply" class="py-12 sm:py-16 bg-gradient-to-r from-indigo-50 via-sky-50 to-emerald-50 border-t border-sky-100">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white border border-indigo-100 rounded-3xl p-6 sm:p-10 shadow-xl text-center space-y-4">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -787,7 +810,7 @@
                 </button>
             </div>
 
-            <form id="guidance-inquiry-form" onsubmit="handleGuidanceSubmission(event)" class="p-5 sm:p-7 space-y-4 max-h-[82vh] overflow-y-auto">
+            <form id="guidance-inquiry-form" onsubmit="handleGtechApplicationSubmit(event)" class="p-5 sm:p-7 space-y-4 max-h-[82vh] overflow-y-auto">
                 <div id="guide-mode-banner" class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900"></div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -912,7 +935,7 @@
         </div>
     </div>
 
-    <!-- 10-MINUTE EXPERT CALLBACK POP-UP AFTER ENTRANCE EXAM APPLICATION -->
+    <!-- 10-MINUTE EXPERT CALLBACK & EMAIL CONFIRMATION POP-UP -->
     <div id="expert-callback-popup" class="fixed inset-0 z-[125] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-sky-200 gtech-pop-in">
             <div class="bg-gradient-to-r from-sky-700 via-blue-600 to-emerald-600 px-6 py-5 text-white text-center relative">
@@ -920,11 +943,11 @@
                     ✕
                 </button>
                 <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-headset"></i>
+                    <i class="fa-solid fa-circle-check"></i>
                 </div>
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-100 block">Application Received</span>
-                <h3 class="text-lg font-black mt-0.5">Our Expert Will Reach You Within 10 Mins!</h3>
-                <p id="expert-callback-sub" class="text-xs text-white/95 font-semibold mt-1">Our admissions expert will call you shortly to assist with applying your application.</p>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-100 block">Application Submitted &amp; Emailed</span>
+                <h3 class="text-lg font-black mt-0.5">Application Submitted to the University!</h3>
+                <p id="expert-callback-sub" class="text-xs text-white/95 font-semibold mt-1">Confirmation email sent. Our expert will reach you within 10 mins.</p>
             </div>
             <div class="p-6 space-y-4 text-xs">
                 <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-1.5">
@@ -933,12 +956,16 @@
                         <strong id="expert-callback-gtech-id" class="font-mono text-indigo-700">GTECH6001</strong>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-600 font-semibold">Selected Exam / Form</span>
-                        <strong id="expert-callback-target" class="text-slate-900 text-right">Entrance Exam</strong>
+                        <span class="text-slate-600 font-semibold">University / Form</span>
+                        <strong id="expert-callback-target" class="text-slate-900 text-right">Selected University</strong>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-slate-600 font-semibold">Response Time</span>
-                        <strong class="text-emerald-700">Within 10 Minutes</strong>
+                        <span class="text-slate-600 font-semibold">Confirmation Email</span>
+                        <strong id="expert-callback-email" class="text-emerald-700 text-right">Sent Automatically</strong>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 font-semibold">Expert Callback</span>
+                        <strong class="text-sky-700">Within 10 Minutes</strong>
                     </div>
                 </div>
                 <button type="button" onclick="closeExpertCallbackPopup()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-md transition cursor-pointer">
@@ -1167,12 +1194,135 @@
         const SESSION_STORAGE_KEY = 'gtech_student_session';
         const GTECH_ID_MAP_KEY = 'gtech_id_by_email';
         const REGISTERED_STUDENTS_KEY = 'gtech_registered_students';
+        const TOP_UNIVERSITIES_ADMIN_KEY = 'gtech_top_universities_admin';
 
         let gtechAuthOtpToken = '';
         let gtechAuthPending = null;
         let gtechAuthTimer = null;
         let currentFormMode = 'scholarship';
 
+        /* =====================================================================
+         * ADMIN-CONTROLLED GTECH TOP UNIVERSITIES
+         * ===================================================================== */
+        function getAdminTopUniversitiesFromLocal() {
+            try {
+                const raw = localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function setAdminTopUniversities(list) {
+            const cleanList = Array.isArray(list) ? list : [];
+            try {
+                localStorage.setItem(TOP_UNIVERSITIES_ADMIN_KEY, JSON.stringify(cleanList));
+            } catch (_) {}
+            renderAdminTopUniversities(cleanList);
+        }
+        window.setAdminTopUniversities = setAdminTopUniversities;
+
+        async function loadAdminTopUniversities() {
+            // 1. Try Supabase admin-marked Top Universities (`is_top_university = true`)
+            try {
+                const sb = window.supabaseClient || window.sb;
+                if (sb && typeof sb.from === 'function') {
+                    const { data, error } = await sb
+                        .from('universities')
+                        .select('*')
+                        .eq('is_top_university', true)
+                        .order('top_rank', { ascending: true });
+
+                    if (!error && Array.isArray(data) && data.length > 0) {
+                        localStorage.setItem(TOP_UNIVERSITIES_ADMIN_KEY, JSON.stringify(data));
+                        renderAdminTopUniversities(data);
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            // 2. Fallback to Admin-saved localStorage list
+            const savedAdminList = getAdminTopUniversitiesFromLocal();
+            if (savedAdminList.length > 0) {
+                renderAdminTopUniversities(savedAdminList);
+                return;
+            }
+
+            // 3. Fallback to global university catalog if flagged by admin (`isTopUniversity` / `is_top_university`)
+            const globalCatalog = Array.isArray(window.GTECH_UNIVERSITIES) ? window.GTECH_UNIVERSITIES : [];
+            const flagged = globalCatalog.filter(u => u && (u.is_top_university || u.isTopUniversity || u.featured));
+            renderAdminTopUniversities(flagged.length > 0 ? flagged : globalCatalog.slice(0, 4));
+        }
+        window.loadAdminTopUniversities = loadAdminTopUniversities;
+
+        function renderAdminTopUniversities(universities) {
+            const grid = document.getElementById('gtech-top-universities-grid');
+            const badge = document.getElementById('top-uni-admin-badge');
+            if (!grid) return;
+
+            const items = Array.isArray(universities) ? universities.slice(0, 8) : [];
+            if (badge) {
+                badge.innerHTML = `<i class="fa-solid fa-star text-amber-300 mr-1"></i> ${items.length} Top Pick${items.length === 1 ? '' : 's'}`;
+            }
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-2xl bg-white/10 border border-white/20 p-6 text-center text-xs text-sky-100">
+                        Top Universities will appear here once selected in the Admin Dashboard.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = items.map((uni, idx) => {
+                const name = String(uni.name || uni.university_name || 'Top University').trim();
+                const location = String(uni.location || uni.city || uni.state || 'India').trim();
+                const badgeText = String(uni.top_badge || uni.naac || uni.category || `Top #${idx + 1}`).trim();
+                const feeRaw = uni.yearly_fee || uni.tuition_fee || uni.fee;
+                const feeLabel = feeRaw ? `₹${Number(feeRaw).toLocaleString('en-IN')}/yr` : 'Merit Scholarship Available';
+                const safeAttrName = name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+                return `
+                    <article class="group rounded-2xl bg-white text-slate-900 p-4 sm:p-5 shadow-lg border border-amber-200/80 flex flex-col justify-between gap-3.5 hover:-translate-y-1 transition duration-200">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black uppercase tracking-wider">
+                                    <i class="fa-solid fa-crown text-amber-600 mr-1"></i>${badgeText}
+                                </span>
+                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                    Direct Admission
+                                </span>
+                            </div>
+
+                            <h4 class="text-sm sm:text-base font-black text-slate-900 leading-snug group-hover:text-sky-700 transition">
+                                ${name}
+                            </h4>
+
+                            <p class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-sky-600"></i>
+                                <span>${location}</span>
+                            </p>
+
+                            <div class="pt-1">
+                                <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-100 text-[11px] font-extrabold text-sky-900">
+                                    ${feeLabel}
+                                </span>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="openGtechFormModal({ mode: 'scholarship', targetName: '${safeAttrName}' })" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#083d77] via-[#0d6efd] to-[#16a34a] hover:opacity-95 text-white font-black text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <span>Apply Now</span>
+                        </button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+         * AUTHENTICATION & SESSION MANAGEMENT
+         * ===================================================================== */
         function getRegisteredStudentsMap() {
             try {
                 return JSON.parse(localStorage.getItem(REGISTERED_STUDENTS_KEY) || '{}') || {};
@@ -1211,7 +1361,6 @@
                 return existingSession;
             }
 
-            // Optional Supabase lookup if `supabase` client instance is initialized by app.js
             try {
                 const sb = window.supabaseClient || window.sb;
                 if (sb && typeof sb.from === 'function') {
@@ -1346,6 +1495,7 @@
             document.getElementById('auth-first-screen')?.classList.add('hidden');
             document.getElementById('home-page-content')?.classList.remove('hidden');
             document.getElementById('state-filter-bar')?.classList.remove('hidden');
+            loadAdminTopUniversities();
         }
 
         function switchFirstScreenMode(mode) {
@@ -1598,6 +1748,118 @@
             }
         }
 
+        /* =====================================================================
+         * APPLICATION SUBMISSION & AUTOMATIC CONFIRMATION EMAIL
+         * ===================================================================== */
+        async function sendApplicationSubmittedEmails(formData) {
+            const universityLabel = formData.university || 'Selected University';
+            const studentSubject = `Application Submitted to ${universityLabel} — Gtech Admissions (${formData.gtechId})`;
+            const studentMessage =
+                `Dear ${formData.studentName},\n\n` +
+                `Your application has been successfully submitted to ${universityLabel} through Gtech Admissions.\n\n` +
+                `Application Summary:\n` +
+                `• Gtech ID: ${formData.gtechId}\n` +
+                `• University / Exam: ${universityLabel}\n` +
+                `• Interested Course: ${formData.course}\n` +
+                `• Campus Preference: ${formData.campus || 'Main / Any Campus'}\n` +
+                `• Request Type: ${formData.assistanceType}\n` +
+                `• Intermediate Total: ${formData.interTotal || 'Not Provided'}\n` +
+                `• PCM Marks (600): ${formData.pcm600 || 'Not Provided'}\n` +
+                `• JEE / EAMCET: ${formData.jee || 'N/A'} / ${formData.eamcet || 'N/A'}\n\n` +
+                `Our admissions expert will call you within 10 minutes to confirm your university admission steps and scholarship eligibility.\n\n` +
+                `Regards,\nGtech Admissions Team`;
+
+            const adminSubject = `Application Submitted to ${universityLabel} • ${formData.studentName} (${formData.gtechId})`;
+
+            await Promise.allSettled([
+                // 1. Automatic Email to Student
+                postMailApi({
+                    action: 'send-notification',
+                    to: formData.email,
+                    eventType: 'application_submitted_university',
+                    subject: studentSubject,
+                    text: studentMessage,
+                    details: formData
+                }),
+                // 2. Automatic Alert Email to Admin
+                postMailApi({
+                    action: 'send-notification',
+                    to: 'admin@gtechadmissions.com',
+                    eventType: 'application_submitted_university_admin',
+                    subject: adminSubject,
+                    text: `Student ${formData.studentName} (${formData.gtechId}) submitted an application to ${universityLabel}. Phone: ${formData.phone}, Email: ${formData.email}.`,
+                    details: formData
+                })
+            ]);
+        }
+
+        async function handleGtechApplicationSubmit(event) {
+            if (event) event.preventDefault();
+
+            const submitBtn = document.getElementById('btn-submit-guidance');
+            const submitLabel = document.getElementById('btn-submit-guidance-label');
+            const originalLabel = submitLabel ? submitLabel.textContent : 'SUBMIT APPLICATION';
+
+            const session = getStoredStudentSession();
+            const studentName = document.getElementById('guide-name')?.value.trim() || '';
+            const phone = document.getElementById('guide-phone')?.value.trim() || '';
+            const email = document.getElementById('guide-email')?.value.trim().toLowerCase() || '';
+            const course = document.getElementById('guide-course')?.value || '';
+            const university = document.getElementById('guide-uni')?.value.trim() || 'Selected University';
+            const assistanceType = document.getElementById('guide-assistance')?.value || 'Get Direct Admission';
+            const campus = document.getElementById('guide-campus')?.value || '';
+            const inter1st = document.getElementById('guide-inter-1st')?.value.trim() || '';
+            const inter2nd = document.getElementById('guide-inter-2nd')?.value.trim() || '';
+            const interTotal = document.getElementById('guide-inter-total')?.value.trim() || '';
+            const pcm600 = document.getElementById('guide-pcm-600')?.value.trim() || '';
+            const jee = document.getElementById('guide-jee')?.value.trim() || '';
+            const eamcet = document.getElementById('guide-eamcet')?.value.trim() || '';
+            const gtechId = session?.gtech_id || getOrCreateGtechId(email);
+
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitLabel) submitLabel.textContent = 'SUBMITTING & SENDING EMAIL...';
+
+            try {
+                // Delegate to existing app.js submission logic if defined
+                if (typeof window.handleGuidanceSubmission === 'function') {
+                    await window.handleGuidanceSubmission(event);
+                }
+
+                // Send automatic confirmation email stating application submitted to the university
+                await sendApplicationSubmittedEmails({
+                    gtechId,
+                    studentName,
+                    phone,
+                    email,
+                    course,
+                    university,
+                    assistanceType,
+                    campus,
+                    inter1st,
+                    inter2nd,
+                    interTotal,
+                    pcm600,
+                    jee,
+                    eamcet,
+                    formMode: currentFormMode
+                });
+
+                closeScholarshipApplicationModal();
+                openExpertCallbackPopup(university, email);
+
+                if (typeof showToast === 'function') {
+                    showToast('Application Submitted', `Confirmation email sent to ${email} for ${university}.`);
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') {
+                    showToast('Submission Notice', err?.message || 'Application saved. Please check your email.');
+                }
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitLabel) submitLabel.textContent = originalLabel;
+            }
+        }
+
         function openGtechFormModal(options = {}) {
             const mode = options.mode || 'scholarship';
             const prefillName = options.targetName || '';
@@ -1638,7 +1900,7 @@
                 if (headerEl) headerEl.className = 'bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-700 px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-white';
                 if (kickerEl) kickerEl.textContent = 'Entrance Exam & Admission Desk';
                 if (titleEl) titleEl.textContent = prefillName ? `GTECH APPLICATION FORM — ${prefillName.toUpperCase()}` : 'GTECH APPLICATION FORM';
-                if (bannerEl) bannerEl.textContent = 'Complete this Gtech Application Form. After submitting, a pop-up will confirm that our expert will reach you within 10 minutes to help apply your application.';
+                if (bannerEl) bannerEl.textContent = 'Complete this Gtech Application Form. An automatic confirmation email will be sent immediately, and our expert will reach you within 10 minutes.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-file-pen text-sky-600 mr-1"></i>Entrance Exam / University';
                 if (assistSelect) assistSelect.value = 'Apply Entrance Exam';
                 if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT APPLICATION FORM';
@@ -1662,7 +1924,7 @@
                 if (headerEl) headerEl.className = 'bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 text-white';
                 if (kickerEl) kickerEl.textContent = 'Direct Admission & Merit Desk';
                 if (titleEl) titleEl.textContent = prefillName ? `GET DIRECT ADMISSION — ${prefillName.toUpperCase()}` : 'GET DIRECT ADMISSION FORM';
-                if (bannerEl) bannerEl.textContent = 'Submit your details to get direct admission guidance, scholarship slab evaluation, and fee details.';
+                if (bannerEl) bannerEl.textContent = 'Submit your details to apply to the university. An automatic confirmation email will be sent to your email address.';
                 if (targetLabelEl) targetLabelEl.innerHTML = '<i class="fa-solid fa-award text-indigo-600 mr-1"></i>Preferred University (Optional)';
                 if (assistSelect) assistSelect.value = 'Get Direct Admission';
                 if (submitLabelEl) submitLabelEl.textContent = 'SUBMIT DIRECT ADMISSION FORM';
@@ -1683,17 +1945,20 @@
             }
         }
 
-        function openExpertCallbackPopup(targetName) {
+        function openExpertCallbackPopup(targetName, studentEmail) {
             const session = getStoredStudentSession();
-            const gtechId = session?.gtech_id || getOrCreateGtechId(document.getElementById('guide-email')?.value || '');
+            const emailVal = studentEmail || document.getElementById('guide-email')?.value || '';
+            const gtechId = session?.gtech_id || getOrCreateGtechId(emailVal);
             const idEl = document.getElementById('expert-callback-gtech-id');
             const targetEl = document.getElementById('expert-callback-target');
+            const emailEl = document.getElementById('expert-callback-email');
             const subEl = document.getElementById('expert-callback-sub');
 
             if (idEl) idEl.textContent = gtechId;
-            if (targetEl) targetEl.textContent = targetName || 'Entrance Exam Application';
+            if (targetEl) targetEl.textContent = targetName || 'Selected University';
+            if (emailEl) emailEl.textContent = emailVal ? `Sent to ${emailVal}` : 'Sent Automatically';
             if (subEl) {
-                subEl.textContent = `Our expert will reach you within 10 mins to help you apply for ${targetName || 'your application'}.`;
+                subEl.textContent = `Your application has been submitted to ${targetName || 'the university'} and an automatic confirmation email was sent. Our expert will reach you within 10 mins.`;
             }
 
             const popup = document.getElementById('expert-callback-popup');
@@ -1783,6 +2048,9 @@
                 enhanceEntranceExamCards();
                 new MutationObserver(enhanceEntranceExamCards).observe(grid, { childList: true, subtree: true });
             }
+
+            // Load admin-controlled Top Universities after app.js initializes
+            setTimeout(loadAdminTopUniversities, 300);
         });
     </script>
     <script src="./app.js"></script>

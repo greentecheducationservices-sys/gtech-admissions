@@ -465,16 +465,16 @@
 
         const slabsHtml = rules.enabled && slabs.length > 0
             ? `<div class="space-y-1">
-                <span class="text-[10px] font-black uppercase tracking-wider text-purple-900 block">Scholarship Slabs (${String(rules.multi_mode || 'best_of').replace('_', ' ')})</span>
+                <span class="text-[10px] font-black uppercase tracking-wider text-purple-900 block">Scholarship Slabs (${escapeHtmlAttr(String(rules.multi_mode || 'best_of').replace('_', ' '))})</span>
                 <div class="space-y-1">
                     ${slabs.map(s => {
-                        const scopeTag = s.branch && s.branch !== 'ALL' ? `[${s.branch}] ` : '[All Branches] ';
+                        const scopeTag = s.branch && s.branch !== 'ALL' ? `[${escapeHtmlAttr(s.branch)}] ` : '[All Branches] ';
                         const benefit = formatRuleBenefit(s);
                         const rangeText = formatRuleRange(s);
                         return `
                             <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-white border border-purple-100 text-[10px]">
-                                <span class="font-bold text-slate-800">${scopeTag}${s.note ? `${s.note} • ` : ''}<span class="font-mono text-purple-800">${rangeText}</span></span>
-                                <strong class="text-emerald-700 shrink-0">${benefit}</strong>
+                                <span class="font-bold text-slate-800">${scopeTag}${s.note ? `${escapeHtmlAttr(s.note)} • ` : ''}<span class="font-mono text-purple-800">${escapeHtmlAttr(rangeText)}</span></span>
+                                <strong class="text-emerald-700 shrink-0">${escapeHtmlAttr(benefit)}</strong>
                             </div>
                         `;
                     }).join('')}
@@ -485,15 +485,15 @@
         const branchBreakdownHtml = branchRules.length > 0
             ? `<div class="space-y-1 pt-1.5 border-t border-purple-200/70">
                 <span class="text-[10px] font-black uppercase tracking-wider text-indigo-900 block">
-                    Branch-Wise Scholarship Breakdown ${chosenBranch ? `(Highlighting ${chosenBranch})` : ''}
+                    Branch-Wise Scholarship Breakdown ${chosenBranch ? `(Highlighting ${escapeHtmlAttr(chosenBranch)})` : ''}
                 </span>
                 <div class="space-y-1 max-h-32 overflow-y-auto pr-0.5">
                     ${branchRules.map(br => {
                         const isHighlighted = chosenBranch && String(br.branch).toLowerCase() === String(chosenBranch).toLowerCase();
                         return `
                             <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg text-[10px] ${isHighlighted ? 'bg-indigo-100/90 border border-indigo-300' : 'bg-white border border-indigo-100'}">
-                                <span class="font-bold text-slate-900">${br.branch} <span class="font-mono font-normal text-indigo-800">(${formatRuleRange(br)})</span>${br.note ? ` • ${br.note}` : ''}</span>
-                                <strong class="text-emerald-700 shrink-0">${formatRuleBenefit(br)}</strong>
+                                <span class="font-bold text-slate-900">${escapeHtmlAttr(br.branch)} <span class="font-mono font-normal text-indigo-800">(${escapeHtmlAttr(formatRuleRange(br))})</span>${br.note ? ` • ${escapeHtmlAttr(br.note)}` : ''}</span>
+                                <strong class="text-emerald-700 shrink-0">${escapeHtmlAttr(formatRuleBenefit(br))}</strong>
                             </div>
                         `;
                     }).join('')}
@@ -504,14 +504,14 @@
         const chosenBranchNoticeHtml = chosenBranch && activeBranchRules.length > 0
             ? `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-950">
                 <i class="fa-solid fa-check-circle text-emerald-600 mr-1"></i>
-                ${chosenBranch} Scholarship: ${activeBranchRules.map(r => `${formatRuleRange(r)} → ${formatRuleBenefit(r)}${r.note ? ` (${r.note})` : ''}`).join(' | ')}
+                ${escapeHtmlAttr(chosenBranch)} Scholarship: ${activeBranchRules.map(r => `${escapeHtmlAttr(formatRuleRange(r))} → ${escapeHtmlAttr(formatRuleBenefit(r))}${r.note ? ` (${escapeHtmlAttr(r.note)})` : ''}`).join(' | ')}
                </div>`
             : '';
 
         const extraFooterHtml = (extraNote || expertPhone)
             ? `<div class="pt-1.5 border-t border-purple-200/70 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold text-purple-950">
-                ${extraNote ? `<span><i class="fa-solid fa-tag text-purple-700 mr-1"></i>${extraNote}</span>` : '<span></span>'}
-                ${expertPhone ? `<span class="font-mono text-indigo-800"><i class="fa-solid fa-phone mr-1"></i>${expertPhone}</span>` : ''}
+                ${extraNote ? `<span><i class="fa-solid fa-tag text-purple-700 mr-1"></i>${escapeHtmlAttr(extraNote)}</span>` : '<span></span>'}
+                ${expertPhone ? `<span class="font-mono text-indigo-800"><i class="fa-solid fa-phone mr-1"></i>${escapeHtmlAttr(expertPhone)}</span>` : ''}
                </div>`
             : '';
 
@@ -1170,7 +1170,6 @@
         return {};
     }
 
-    // FIXED: Branch tuition fees first, then explicit starting_fee, never falling back to application_fee as annual tuition
     function getStartingFeeForUniversity(uni) {
         const branches = parseBranchesObject(uni?.branches);
         const branchFees = Object.values(branches)
@@ -1193,7 +1192,12 @@
 
     function ensureTopUniversitiesContainer() {
         let section = document.getElementById('gtech-top-universities-section');
-        if (section) return section;
+        if (section) {
+            section.classList.remove('hidden');
+            const gridEl = document.getElementById('gtech-top-universities-grid');
+            if (gridEl) gridEl.classList.remove('hidden');
+            return section;
+        }
 
         const aboutSection = document.getElementById('about');
         if (aboutSection) {
@@ -2244,9 +2248,11 @@
 
     function closeScholarshipApplicationModal() {
         const modal = document.getElementById('scholarship-app-modal');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        renderTopUniversitiesSection();
     }
 
     function closeScholarshipModal() {
@@ -2394,6 +2400,7 @@
             document.getElementById('guide-campus-wrap')?.classList.add('hidden');
             prefillGuidanceFormWithStudent();
             closeScholarshipApplicationModal();
+            renderTopUniversitiesSection();
 
             if (typeof window.openExpertCallbackPopup === 'function') {
                 window.openExpertCallbackPopup(targetUniversityName, email);
@@ -3164,7 +3171,7 @@
                     const yrFee = Number(fee || 0);
                     const bRules = hasAdminScholarshipSlabs(matchedUni) ? getBranchRulesListForUni(matchedUni, branch) : [];
                     const bRuleNote = bRules.length > 0
-                        ? `<span class="block text-[10px] font-bold text-purple-800">Scholarship: ${bRules.map(r => `${formatRuleRange(r)} → ${formatRuleBenefit(r)}`).join(', ')}</span>`
+                        ? `<span class="block text-[10px] font-bold text-purple-800">Scholarship: ${bRules.map(r => `${escapeHtmlAttr(formatRuleRange(r))} → ${escapeHtmlAttr(formatRuleBenefit(r))}`).join(', ')}</span>`
                         : '';
                     return `
                         <div class="flex items-center justify-between py-1.5 border-b border-sky-100 last:border-none gap-2">
@@ -3555,6 +3562,7 @@
         nextSlide,
         prevSlide,
         renderUniversities,
+        renderTopUniversitiesSection,
         populateCampusSelectForUniversity
     });
 

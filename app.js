@@ -75,6 +75,21 @@
         budgetPerYear: null
     };
 
+    function escapeJsSingleQuote(str) {
+        return String(str ?? '')
+            .replace(/\\/g, '\\\\')
+            .replace(/'/g, "\\'")
+            .replace(/\r?\n/g, ' ');
+    }
+
+    function escapeHtmlAttr(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
     function isSearchEngineBot() {
         return /googlebot|bingbot|yandex|duckduckbot|baiduspider|slurp/i.test(navigator.userAgent || '');
     }
@@ -236,7 +251,7 @@
         ];
 
         select.innerHTML = options
-            .map(o => `<option value="${o.value}">${o.label}</option>`)
+            .map(o => `<option value="${escapeHtmlAttr(o.value)}">${escapeHtmlAttr(o.label)}</option>`)
             .join('');
 
         if (currentVal) {
@@ -1083,7 +1098,7 @@
         carousel.style.transform = 'translateX(0%)';
         carousel.innerHTML = slides.map(slide => `
             <div class="w-full h-full shrink-0 relative">
-                <img src="${slide.resolvedUrl}" class="w-full h-full object-cover object-center" alt="${slide.title || 'Gtech Banner'}">
+                <img src="${escapeHtmlAttr(slide.resolvedUrl)}" class="w-full h-full object-cover object-center" alt="${escapeHtmlAttr(slide.title || 'Gtech Banner')}">
             </div>
         `).join('');
     }
@@ -1155,23 +1170,22 @@
         return {};
     }
 
+    // FIXED: Branch tuition fees first, then explicit starting_fee, never falling back to application_fee as annual tuition
     function getStartingFeeForUniversity(uni) {
+        const branches = parseBranchesObject(uni?.branches);
+        const branchFees = Object.values(branches)
+            .map(v => Number(v || 0))
+            .filter(n => Number.isFinite(n) && n > 0);
+
+        if (branchFees.length > 0) {
+            return Math.min(...branchFees);
+        }
+
         const explicitStart = Number(
             uni?.starting_fee ?? uni?.start_fee ?? uni?.min_fee ?? uni?.fee_starting_from ?? 0
         );
         if (Number.isFinite(explicitStart) && explicitStart > 0) {
             return explicitStart;
-        }
-
-        const branches = parseBranchesObject(uni?.branches);
-        const fees = Object.values(branches).map(v => Number(v || 0)).filter(n => n > 0);
-        if (fees.length > 0) {
-            return Math.min(...fees);
-        }
-
-        if (isEntranceExamOnlyMode(uni)) {
-            const appFee = Number(uni?.application_fee || 0);
-            return appFee > 0 ? appFee : 0;
         }
 
         return 0;
@@ -1251,7 +1265,7 @@
     }
 
     function setTopUniversitiesByAdmin(list) {
-        const clean = Array.isArray(list) ? list : [];
+        const clean = Array.isArray(list) ? list.filter(Boolean) : [];
         try {
             localStorage.setItem(TOP_UNIVERSITIES_ADMIN_KEY, JSON.stringify(clean));
         } catch (_) {}
@@ -1270,7 +1284,7 @@
                     .order('ad_order', { ascending: true });
 
                 if (!error && Array.isArray(dedicatedRows) && dedicatedRows.length > 0) {
-                    ads = dedicatedRows.filter(r => r.is_active !== false);
+                    ads = dedicatedRows.filter(r => r && r.is_active !== false);
                 }
             }
         } catch (_) {}
@@ -1289,7 +1303,7 @@
         if (ads.length === 0) {
             const localAdmin = readAdminTopUniversitiesLocal();
             if (localAdmin.length > 0) {
-                ads = localAdmin;
+                ads = localAdmin.filter(r => r && r.is_active !== false);
             }
         }
 
@@ -1297,6 +1311,7 @@
             ads = state.universities.filter(u => !isEntranceExamOnlyMode(u)).slice(0, 4);
         }
 
+        ads.sort((a, b) => Number(a?.ad_order ?? 999) - Number(b?.ad_order ?? 999));
         state.topUniversities = ads.slice(0, 8);
         renderTopUniversitiesSection();
     }
@@ -1313,11 +1328,12 @@
 
         if (matched) {
             const isExam = isEntranceExamOnlyMode(matched);
-            const targetFilter = isExam ? 'Entrance Exams' : 'ALL';
-            if (state.stateFilter !== targetFilter && state.stateFilter !== 'ALL') {
-                setStateFilter(targetFilter);
-            } else if (isExam && state.stateFilter === 'ALL') {
+            if (isExam && state.stateFilter !== 'Entrance Exams') {
                 setStateFilter('Entrance Exams');
+            } else if (!isExam && state.stateFilter === 'Entrance Exams') {
+                setStateFilter('ALL');
+            } else if (!matchesStateFilter(matched, state.stateFilter)) {
+                setStateFilter('ALL');
             }
         }
 
@@ -1334,6 +1350,8 @@
             setTimeout(() => {
                 targetCard.classList.remove('ring-2', 'ring-sky-500');
             }, 1800);
+        } else {
+            document.getElementById('universities')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
 
@@ -1343,7 +1361,7 @@
         const badgeEl = document.getElementById('top-uni-admin-badge');
         if (!topGrid) return;
 
-        const topItems = (state.topUniversities || []).slice(0, 8);
+        const topItems = (state.topUniversities || []).filter(Boolean).slice(0, 8);
         if (badgeEl) {
             badgeEl.innerHTML = `<i class="fa-solid fa-star text-amber-300 mr-1"></i> ${topItems.length} Top Pick${topItems.length === 1 ? '' : 's'}`;
         }
@@ -1358,40 +1376,51 @@
         }
 
         topGrid.innerHTML = topItems.map((item, idx) => {
-            const name = String(item.name || item.university_name || 'University').trim();
             const linkedId = String(item.university_id || item.id || '').trim();
-            const matchedFull = state.universities.find(u =>
-                (linkedId && String(u.id) === linkedId) ||
-                (String(u.name || '').trim().toLowerCase() === name.toLowerCase())
-            ) || item;
+            const rawItemName = String(item.name || item.university_name || '').trim();
 
-            const startingFee = getStartingFeeForUniversity(matchedFull);
-            const statesDisplay = getUniversityStates(matchedFull).join(' • ') || matchedFull.location || 'India';
-            const badgeLabel = String(item.top_badge || item.badge || `Top #${idx + 1}`).trim();
-            const imgUrl = item.image || item.image_url || matchedFull.image || 'https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1200&auto=format&fit=crop';
-            const safeName = name.replace(/'/g, "\\'");
-            const safeId = linkedId.replace(/'/g, "\\'");
+            const matchedFull = state.universities.find(u =>
+                (linkedId && String(u.id).trim() === linkedId) ||
+                (rawItemName && String(u.name || '').trim().toLowerCase() === rawItemName.toLowerCase())
+            ) || null;
+
+            const name = String(matchedFull?.name || rawItemName || 'University').trim();
+            const effectiveUni = matchedFull || item;
+            const isExamOnly = isEntranceExamOnlyMode(effectiveUni);
+            const startingFee = getStartingFeeForUniversity(effectiveUni);
+            const feeDisplay = startingFee > 0
+                ? `${formatINR(startingFee)}/yr`
+                : (isExamOnly ? 'Via Entrance Exam' : 'Contact for Fee');
+
+            const statesDisplay = getUniversityStates(effectiveUni).join(' • ') || effectiveUni.location || 'India';
+            const badgeLabel = String(item.top_badge || item.badge || (matchedFull?.nirf ? `NIRF #${matchedFull.nirf}` : `Top #${idx + 1}`)).trim();
+            const imgUrl = matchedFull?.image || item.image || item.image_url || 'https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1200&auto=format&fit=crop';
+
+            const safeName = escapeJsSingleQuote(name);
+            const safeId = escapeJsSingleQuote(matchedFull?.id ?? linkedId);
+            const applyMode = isExamOnly ? 'Apply Entrance Exam' : 'Get Direct Admission';
+            const safeApplyMode = escapeJsSingleQuote(applyMode);
 
             return `
                 <div onclick="jumpToUniversityCard('${safeName}', '${safeId}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToUniversityCard('${safeName}','${safeId}');}" class="group h-full bg-white text-slate-900 rounded-2xl border border-amber-200/80 overflow-hidden shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition duration-200 cursor-pointer flex flex-col justify-between">
                     <div>
                         <div class="relative h-36 w-full overflow-hidden bg-sky-50">
-                            <img src="${imgUrl}" alt="${name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300">
-                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/95 text-sky-900 border border-sky-100">${statesDisplay}</span>
+                            <img src="${escapeHtmlAttr(imgUrl)}" alt="${escapeHtmlAttr(name)}" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/95 text-sky-900 border border-sky-100">${escapeHtmlAttr(statesDisplay)}</span>
                             <span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg text-[10px] font-black bg-amber-400 text-slate-950 shadow-xs">
-                                <i class="fa-solid fa-crown mr-0.5"></i>${badgeLabel}
+                                <i class="fa-solid fa-crown mr-0.5"></i>${escapeHtmlAttr(badgeLabel)}
                             </span>
                         </div>
                         <div class="p-3.5">
-                            <h3 class="font-black text-sm text-slate-900 line-clamp-1 group-hover:text-sky-700 transition">${name}</h3>
+                            <h3 class="font-black text-sm text-slate-900 line-clamp-1 group-hover:text-sky-700 transition">${escapeHtmlAttr(name)}</h3>
                         </div>
                     </div>
                     <div class="px-3.5 pb-3.5 pt-2 border-t border-sky-100 space-y-2.5">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-semibold text-slate-500">Fee starting from</span>
-                            <strong class="text-xs font-black text-emerald-700">${formatINR(startingFee)}/yr</strong>
+                            <strong class="text-xs font-black text-emerald-700 text-right">${escapeHtmlAttr(feeDisplay)}</strong>
                         </div>
-                        <button type="button" onclick="event.stopPropagation(); openScholarshipModal('${safeName}', 'Get Direct Admission');" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#083d77] via-[#0d6efd] to-[#16a34a] hover:opacity-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+                        <button type="button" onclick="event.stopPropagation(); openScholarshipModal('${safeName}', '${safeApplyMode}');" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#083d77] via-[#0d6efd] to-[#16a34a] hover:opacity-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
                             <i class="fa-solid fa-graduation-cap"></i>
                             <span>Apply Now</span>
                         </button>
@@ -1454,7 +1483,7 @@
 
         if (campuses.length > 0) {
             select.innerHTML = campuses
-                .map(c => `<option value="${String(c).replace(/"/g, '&quot;')}">${c}</option>`)
+                .map(c => `<option value="${escapeHtmlAttr(c)}">${escapeHtmlAttr(c)}</option>`)
                 .join('');
             wrap.classList.remove('hidden');
         } else {
@@ -1700,10 +1729,10 @@
         if (!hasAnyScore && evalRes.discountAmount === 0) {
             calcBox.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-indigo-900">
-                    <span>Chosen Branch (${scoreState.branch || 'Selected'}): <strong>${formatINR(selectedFee)}/yr</strong> • 4 Years Fee: <strong>${formatINR(selectedFee * 4)}</strong></span>
+                    <span>Chosen Branch (${escapeHtmlAttr(scoreState.branch || 'Selected')}): <strong>${formatINR(selectedFee)}/yr</strong> • 4 Years Fee: <strong>${formatINR(selectedFee * 4)}</strong></span>
                     <span class="font-bold text-indigo-700">${previewPrompt}</span>
                 </div>
-                ${evalRes.extraConcessionText ? `<p class="text-[10px] text-emerald-800 font-bold mt-1">Extra Concession Note: ${evalRes.extraConcessionText}</p>` : ''}
+                ${evalRes.extraConcessionText ? `<p class="text-[10px] text-emerald-800 font-bold mt-1">Extra Concession Note: ${escapeHtmlAttr(evalRes.extraConcessionText)}</p>` : ''}
             `;
             return;
         }
@@ -1711,18 +1740,18 @@
         calcBox.innerHTML = `
             <div class="space-y-1 text-[11px]">
                 <div class="flex items-center justify-between">
-                    <span class="text-slate-600 font-semibold">Chosen Branch (${scoreState.branch || 'Selected'}):</span>
+                    <span class="text-slate-600 font-semibold">Chosen Branch (${escapeHtmlAttr(scoreState.branch || 'Selected')}):</span>
                     <span class="font-bold text-slate-900">${formatINR(selectedFee)}/yr (${formatINR(selectedFee * 4)} / 4 Years)</span>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-emerald-800 font-bold">You Got Scholarship (${evalRes.breakdownText || 'Merit Slab'}):</span>
+                    <span class="text-emerald-800 font-bold">You Got Scholarship (${escapeHtmlAttr(evalRes.breakdownText || 'Merit Slab')}):</span>
                     <span class="font-black text-emerald-700">-${formatINR(evalRes.discountAmount)}/yr</span>
                 </div>
                 <div class="flex items-center justify-between pt-1 border-t border-indigo-200/80 text-xs">
                     <span class="font-black text-indigo-950">Tuition Per Year / 4 Years Fee:</span>
                     <span class="font-black text-indigo-700">${formatINR(evalRes.netTuition)}/yr • ${formatINR(evalRes.fourYearTuition)}</span>
                 </div>
-                ${evalRes.extraConcessionText ? `<p class="text-[10px] text-emerald-900 font-bold bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 mt-1"><i class="fa-solid fa-tag mr-1"></i>${evalRes.extraConcessionText}</p>` : ''}
+                ${evalRes.extraConcessionText ? `<p class="text-[10px] text-emerald-900 font-bold bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 mt-1"><i class="fa-solid fa-tag mr-1"></i>${escapeHtmlAttr(evalRes.extraConcessionText)}</p>` : ''}
             </div>
         `;
     }
@@ -1859,14 +1888,14 @@
             const isExamOnly = isEntranceExamOnlyMode(uni);
             const isEntranceAndDirect = mode === 'Entrance Exam & Direct Admission';
 
-            const safeUniName = String(uni.name || '').replace(/'/g, "\\'");
-            const safeUniKey = String(uniKey).replace(/'/g, "\\'");
-            const dataUniName = String(uni.name || '').replace(/"/g, '&quot;');
-            const dataUniId = String(uni.id ?? '').replace(/"/g, '&quot;');
+            const safeUniName = escapeJsSingleQuote(uni.name || '');
+            const safeUniKey = escapeJsSingleQuote(uniKey);
+            const dataUniName = escapeHtmlAttr(uni.name || '');
+            const dataUniId = escapeHtmlAttr(uni.id ?? '');
 
             const campusPills = campusesList.length > 0
                 ? `<div class="mt-2.5 flex flex-wrap gap-1.5">
-                    ${campusesList.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-sky-50 text-sky-900 border border-sky-200"><i class="fa-solid fa-location-dot text-sky-600 mr-1"></i>${c}</span>`).join('')}
+                    ${campusesList.map(c => `<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-sky-50 text-sky-900 border border-sky-200"><i class="fa-solid fa-location-dot text-sky-600 mr-1"></i>${escapeHtmlAttr(c)}</span>`).join('')}
                    </div>`
                 : '';
 
@@ -1875,20 +1904,20 @@
                     <div data-uni-name="${dataUniName}" data-uni-id="${dataUniId}" class="bg-white rounded-3xl border border-indigo-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-indigo-300 transition duration-300 flex flex-col justify-between">
                         <div>
                             <div class="relative aspect-[16/9] w-full overflow-hidden bg-indigo-50">
-                                <img src="${uni.image}" alt="${uni.name}" class="w-full h-full object-cover object-center">
+                                <img src="${escapeHtmlAttr(uni.image)}" alt="${dataUniName}" class="w-full h-full object-cover object-center">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
-                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-indigo-800 border border-indigo-100 shadow-xs">${statesDisplay}</span>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-indigo-800 border border-indigo-100 shadow-xs">${escapeHtmlAttr(statesDisplay)}</span>
                                 <div class="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1">
-                                    ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${uni.nirf}</span>` : ''}
+                                    ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${escapeHtmlAttr(uni.nirf)}</span>` : ''}
                                     <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white">Entrance Exam Only</span>
                                 </div>
                             </div>
 
                             <div class="p-4 sm:p-5">
-                                <h3 class="font-black text-base text-slate-900 leading-snug">${uni.name}</h3>
+                                <h3 class="font-black text-base text-slate-900 leading-snug">${escapeHtmlAttr(uni.name)}</h3>
                                 <p class="text-xs text-slate-600 mt-1 flex items-start gap-1.5">
                                     <i class="fa-solid fa-location-dot text-indigo-600 mt-0.5 shrink-0"></i>
-                                    <span>${uni.address || ''}</span>
+                                    <span>${escapeHtmlAttr(uni.address || '')}</span>
                                 </p>
                                 ${campusPills}
 
@@ -1899,7 +1928,7 @@
                                         </span>
                                         <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold">Exam Only</span>
                                     </div>
-                                    ${uni.entrance_exam_name ? `<p class="text-indigo-950 font-bold">Entrance Exam: <span class="font-mono">${uni.entrance_exam_name}</span></p>` : ''}
+                                    ${uni.entrance_exam_name ? `<p class="text-indigo-950 font-bold">Entrance Exam: <span class="font-mono">${escapeHtmlAttr(uni.entrance_exam_name)}</span></p>` : ''}
                                     <p class="text-slate-600 text-[11px]">We assist with entrance exam applications only—not direct admissions.</p>
                                 </div>
 
@@ -1932,7 +1961,7 @@
                     const isChosen = scoreState.branch === branch;
                     return `
                         <div class="flex justify-between items-center py-1 border-b border-sky-100 text-[11px] gap-2 ${isChosen ? 'bg-indigo-50/80 px-1.5 rounded-lg' : ''}">
-                            <span class="text-slate-700 font-bold">${branch} ${isChosen ? '<span class="text-[9px] font-black text-indigo-700">(Chosen)</span>' : ''}</span>
+                            <span class="text-slate-700 font-bold">${escapeHtmlAttr(branch)} ${isChosen ? '<span class="text-[9px] font-black text-indigo-700">(Chosen)</span>' : ''}</span>
                             <span class="text-emerald-700 font-extrabold text-right">${formatINR(yrFee)}/yr <span class="text-[10px] text-slate-500 font-semibold">(${formatINR(yrFee * 4)} / 4 Years)</span></span>
                         </div>
                     `;
@@ -1965,12 +1994,12 @@
 
             const scoreInputsHtml = isInterOnlyCard
                 ? `<div class="text-[11px]">
-                    <input type="number" step="any" placeholder="Inter %" value="${scoreState.inter || ''}" oninput="updateCardScoreAndRefresh('${safeUniKey}', 'inter', this.value)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
+                    <input type="number" step="any" placeholder="Inter %" value="${escapeHtmlAttr(scoreState.inter || '')}" oninput="updateCardScoreAndRefresh('${safeUniKey}', 'inter', this.value)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
                    </div>`
                 : `<div class="grid grid-cols-${Math.min(allowedCriteria.length, 3)} gap-1.5 text-[11px]">
                     ${allowedCriteria.map(cKey => {
                         const meta = inputFieldMeta[cKey] || { placeholder: cKey.toUpperCase(), val: scoreState[cKey] || '' };
-                        return `<input type="number" step="any" placeholder="${meta.placeholder}" value="${meta.val}" oninput="updateCardScoreAndRefresh('${safeUniKey}', '${cKey}', this.value)" class="bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-[11px] font-mono">`;
+                        return `<input type="number" step="any" placeholder="${escapeHtmlAttr(meta.placeholder)}" value="${escapeHtmlAttr(meta.val)}" oninput="updateCardScoreAndRefresh('${safeUniKey}', '${cKey}', this.value)" class="bg-white border border-indigo-200 rounded-lg px-2 py-1.5 text-[11px] font-mono">`;
                     }).join('')}
                    </div>`;
 
@@ -1989,22 +2018,22 @@
                     <div class="space-y-1">
                         <label class="block text-[10px] font-extrabold uppercase tracking-wide text-indigo-900">Chosen Branch</label>
                         <select onchange="updateCardScoreAndRefresh('${safeUniKey}', 'branch', this.value)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-800">
-                            ${branchEntries.map(([bName, bFee]) => `<option value="${String(bName).replace(/"/g, '&quot;')}" ${scoreState.branch === bName ? 'selected' : ''}>${bName} — ${formatINR(bFee)}/yr</option>`).join('')}
+                            ${branchEntries.map(([bName, bFee]) => `<option value="${escapeHtmlAttr(bName)}" ${scoreState.branch === bName ? 'selected' : ''}>${escapeHtmlAttr(bName)} — ${formatINR(bFee)}/yr</option>`).join('')}
                         </select>
                     </div>
 
                     ${scoreInputsHtml}
 
-                    <div id="uni-calc-box-${uniKey}" class="p-2.5 rounded-xl bg-white border border-indigo-100">
+                    <div id="uni-calc-box-${escapeHtmlAttr(uniKey)}" class="p-2.5 rounded-xl bg-white border border-indigo-100">
                         ${initialEval.discountAmount > 0 ? `
                             <div class="space-y-1 text-[11px]">
-                                <div class="flex justify-between"><span class="text-slate-600 font-semibold">Chosen Branch (${scoreState.branch || 'Selected'}):</span><span class="font-bold text-slate-900">${formatINR(selectedFee)}/yr</span></div>
-                                <div class="flex justify-between"><span class="text-emerald-800 font-bold">You Got Scholarship (${initialEval.breakdownText}):</span><span class="font-black text-emerald-700">-${formatINR(initialEval.discountAmount)}/yr</span></div>
+                                <div class="flex justify-between"><span class="text-slate-600 font-semibold">Chosen Branch (${escapeHtmlAttr(scoreState.branch || 'Selected')}):</span><span class="font-bold text-slate-900">${formatINR(selectedFee)}/yr</span></div>
+                                <div class="flex justify-between"><span class="text-emerald-800 font-bold">You Got Scholarship (${escapeHtmlAttr(initialEval.breakdownText)}):</span><span class="font-black text-emerald-700">-${formatINR(initialEval.discountAmount)}/yr</span></div>
                                 <div class="flex justify-between text-xs"><span class="font-black text-indigo-950">Tuition Per Year / 4 Years Fee:</span><span class="font-black text-indigo-700">${formatINR(initialEval.netTuition)}/yr • ${formatINR(initialEval.fourYearTuition)}</span></div>
                             </div>
                         ` : `
                             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-indigo-900">
-                                <span>Chosen Branch (${scoreState.branch || 'Selected'}): <strong>${formatINR(selectedFee)}/yr</strong> • 4 Years Fee: <strong>${formatINR(selectedFee * 4)}</strong></span>
+                                <span>Chosen Branch (${escapeHtmlAttr(scoreState.branch || 'Selected')}): <strong>${formatINR(selectedFee)}/yr</strong> • 4 Years Fee: <strong>${formatINR(selectedFee * 4)}</strong></span>
                                 <span class="font-bold text-indigo-700">${isInterOnlyCard ? 'Enter Inter % to preview' : 'Enter marks/JEE to preview'}</span>
                             </div>
                         `}
@@ -2017,11 +2046,11 @@
                     <div data-uni-name="${dataUniName}" data-uni-id="${dataUniId}" class="bg-white rounded-3xl border border-sky-200 overflow-hidden shadow-sm hover:shadow-lg hover:border-sky-300 transition duration-300 flex flex-col justify-between">
                         <div>
                             <div class="relative aspect-[16/9] w-full overflow-hidden bg-sky-50">
-                                <img src="${uni.image}" alt="${uni.name}" class="w-full h-full object-cover object-center">
+                                <img src="${escapeHtmlAttr(uni.image)}" alt="${dataUniName}" class="w-full h-full object-cover object-center">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
-                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-sky-800 border border-sky-100 shadow-xs">${statesDisplay}</span>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-sky-800 border border-sky-100 shadow-xs">${escapeHtmlAttr(statesDisplay)}</span>
                                 <div class="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1">
-                                    ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${uni.nirf}</span>` : ''}
+                                    ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${escapeHtmlAttr(uni.nirf)}</span>` : ''}
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${eamcetAvailable ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-white'}">
                                         ${eamcetAvailable ? 'EAMCET Seats Available' : 'EAMCET Seats Not Available'}
                                     </span>
@@ -2029,10 +2058,10 @@
                             </div>
 
                             <div class="p-4 sm:p-5">
-                                <h3 class="font-black text-base text-slate-900 leading-snug">${uni.name}</h3>
+                                <h3 class="font-black text-base text-slate-900 leading-snug">${escapeHtmlAttr(uni.name)}</h3>
                                 <p class="text-xs text-slate-600 mt-1 flex items-start gap-1.5">
                                     <i class="fa-solid fa-location-dot text-sky-600 mt-0.5 shrink-0"></i>
-                                    <span>${uni.address || ''}</span>
+                                    <span>${escapeHtmlAttr(uni.address || '')}</span>
                                 </p>
                                 ${campusPills}
 
@@ -2099,20 +2128,20 @@
                 <div data-uni-name="${dataUniName}" data-uni-id="${dataUniId}" class="bg-white rounded-3xl border border-sky-100 overflow-hidden shadow-sm hover:shadow-lg hover:border-sky-300 transition duration-300 flex flex-col justify-between">
                     <div>
                         <div class="relative aspect-[16/9] w-full overflow-hidden bg-sky-50">
-                            <img src="${uni.image}" alt="${uni.name}" class="w-full h-full object-cover object-center">
+                            <img src="${escapeHtmlAttr(uni.image)}" alt="${dataUniName}" class="w-full h-full object-cover object-center">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent"></div>
-                            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-sky-800 border border-sky-100 shadow-xs">${statesDisplay}</span>
+                            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-white/95 text-sky-800 border border-sky-100 shadow-xs">${escapeHtmlAttr(statesDisplay)}</span>
                             <div class="absolute top-2.5 right-2.5 flex flex-wrap justify-end gap-1">
-                                ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${uni.nirf}</span>` : ''}
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg border ${badgeClass}">${mode}</span>
+                                ${uni.nirf ? `<span class="text-[10px] font-mono font-bold text-slate-900 bg-white/95 px-2 py-0.5 rounded-lg border border-slate-200">NIRF #${escapeHtmlAttr(uni.nirf)}</span>` : ''}
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg border ${badgeClass}">${escapeHtmlAttr(mode)}</span>
                             </div>
                         </div>
 
                         <div class="p-4 sm:p-5">
-                            <h3 class="font-black text-base text-slate-900 leading-snug">${uni.name}</h3>
+                            <h3 class="font-black text-base text-slate-900 leading-snug">${escapeHtmlAttr(uni.name)}</h3>
                             <p class="text-xs text-slate-600 mt-1 flex items-start gap-1.5">
                                 <i class="fa-solid fa-location-dot text-sky-600 mt-0.5 shrink-0"></i>
-                                <span>${uni.address || ''}</span>
+                                <span>${escapeHtmlAttr(uni.address || '')}</span>
                             </p>
                             ${campusPills}
 
@@ -3123,8 +3152,8 @@
             feeStructureHtml = `
                 <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
                     <span class="font-bold text-indigo-900 block">Entrance Exam Only Mode</span>
-                    ${matchedUni?.entrance_exam_name ? `<span class="text-[11px] text-indigo-800 block">Entrance Exam: <strong>${matchedUni.entrance_exam_name}</strong></span>` : ''}
-                    <span class="text-[11px] text-indigo-800 block">Application Fee: <strong>${appFeeText}</strong></span>
+                    ${matchedUni?.entrance_exam_name ? `<span class="text-[11px] text-indigo-800 block">Entrance Exam: <strong>${escapeHtmlAttr(matchedUni.entrance_exam_name)}</strong></span>` : ''}
+                    <span class="text-[11px] text-indigo-800 block">Application Fee: <strong>${escapeHtmlAttr(appFeeText)}</strong></span>
                 </div>
             `;
         } else if (matchedUni && matchedUni.branches) {
@@ -3140,7 +3169,7 @@
                     return `
                         <div class="flex items-center justify-between py-1.5 border-b border-sky-100 last:border-none gap-2">
                             <div>
-                                <span class="font-bold text-slate-700">${branch}</span>
+                                <span class="font-bold text-slate-700">${escapeHtmlAttr(branch)}</span>
                                 ${bRuleNote}
                             </div>
                             <span class="font-extrabold text-indigo-700 text-right shrink-0">${formatINR(yrFee)}/yr <span class="text-[10px] text-slate-500 font-semibold">(${formatINR(yrFee * 4)} / 4 Years)</span></span>
@@ -3162,11 +3191,11 @@
                 <div class="grid grid-cols-2 gap-2 pt-2">
                     <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
                         <span class="text-[10px] text-amber-800 font-semibold block">Hostel Fee</span>
-                        <strong class="text-slate-900">${hostelFeeText}</strong>
+                        <strong class="text-slate-900">${escapeHtmlAttr(hostelFeeText)}</strong>
                     </div>
                     <div class="p-2 rounded-xl bg-sky-50 border border-sky-200">
                         <span class="text-[10px] text-sky-800 font-semibold block">Application Fee</span>
-                        <strong class="text-slate-900">${appFeeText}</strong>
+                        <strong class="text-slate-900">${escapeHtmlAttr(appFeeText)}</strong>
                     </div>
                 </div>
             `;
@@ -3197,7 +3226,7 @@
                 <div class="p-4 rounded-2xl ${isScholarshipApproved ? 'bg-emerald-50 border border-emerald-300' : 'bg-amber-50 border border-amber-200'} space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[10px] font-bold uppercase tracking-wider ${isScholarshipApproved ? 'text-emerald-800' : 'text-amber-800'}">Scholarship Status</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isScholarshipApproved ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">${isScholarshipApproved ? 'Approved' : rawAdminStatus}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isScholarshipApproved ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">${escapeHtmlAttr(isScholarshipApproved ? 'Approved' : rawAdminStatus)}</span>
                     </div>
                     ${isScholarshipApproved
                         ? `<div class="pt-1">
@@ -3213,8 +3242,8 @@
         bodyEl.innerHTML = `
             <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 space-y-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-sky-800 block">University Name</span>
-                <strong class="text-sm font-black text-slate-900 block">${uniName}</strong>
-                ${matchedUni?.address ? `<span class="text-[11px] text-slate-600 block">${matchedUni.address}</span>` : ''}
+                <strong class="text-sm font-black text-slate-900 block">${escapeHtmlAttr(uniName)}</strong>
+                ${matchedUni?.address ? `<span class="text-[11px] text-slate-600 block">${escapeHtmlAttr(matchedUni.address)}</span>` : ''}
             </div>
 
             <div class="p-3.5 rounded-2xl bg-white border border-sky-200 space-y-2">
@@ -3263,7 +3292,7 @@
             uniListEl.innerHTML = `<p class="text-xs text-slate-500 p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100">No direct admission applications submitted yet. Click "+ Get Direct Admission" to get started.</p>`;
         } else {
             uniListEl.innerHTML = uniGroups.map(group => {
-                const safeUni = group.uniName.replace(/'/g, "\\'");
+                const safeUni = escapeJsSingleQuote(group.uniName);
                 const cleanTargetName = group.uniName.replace(/\s*\(.*Campus\)\s*$/i, '').trim().toLowerCase();
                 const matchedUni = state.universities.find(
                     u => u.name && u.name.trim().toLowerCase() === cleanTargetName
@@ -3277,8 +3306,8 @@
                     <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200/80 space-y-2.5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <strong class="text-sm font-black text-slate-900 block break-words">${group.uniName}</strong>
-                                <p class="text-[11px] text-slate-600 mt-0.5">${coursesText}</p>
+                                <strong class="text-sm font-black text-slate-900 block break-words">${escapeHtmlAttr(group.uniName)}</strong>
+                                <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtmlAttr(coursesText)}</p>
                             </div>
                             <button type="button" onclick="openUniversityStatusModal('${safeUni}')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer">
                                 <i class="fa-solid fa-circle-info text-[11px]"></i>
@@ -3307,10 +3336,10 @@
                 return `
                     <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
-                            <strong class="text-slate-900 font-extrabold block">${group.uniName}</strong>
-                            <span class="text-[11px] text-slate-600">${latest.branch || 'Program'} • ${latest.assistance_type || 'Get Direct Admission'}</span>
+                            <strong class="text-slate-900 font-extrabold block">${escapeHtmlAttr(group.uniName)}</strong>
+                            <span class="text-[11px] text-slate-600">${escapeHtmlAttr(latest.branch || 'Program')} • ${escapeHtmlAttr(latest.assistance_type || 'Get Direct Admission')}</span>
                         </div>
-                        <span class="self-start sm:self-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-[10px] border border-indigo-200 shrink-0">${admState}</span>
+                        <span class="self-start sm:self-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-[10px] border border-indigo-200 shrink-0">${escapeHtmlAttr(admState)}</span>
                     </div>
                 `;
             }).join('');
@@ -3350,10 +3379,10 @@
             refListEl.innerHTML = items.map(item => `
                 <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 flex items-center justify-between gap-2 text-xs">
                     <div>
-                        <strong class="text-slate-900 block">${item.name}</strong>
-                        ${item.id ? `<span class="text-[11px] font-mono text-slate-600">${item.id}</span>` : ''}
+                        <strong class="text-slate-900 block">${escapeHtmlAttr(item.name)}</strong>
+                        ${item.id ? `<span class="text-[11px] font-mono text-slate-600">${escapeHtmlAttr(item.id)}</span>` : ''}
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">${item.status}</span>
+                    <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtmlAttr(item.status)}</span>
                 </div>
             `).join('');
         }

@@ -196,6 +196,9 @@
         try {
             localStorage.setItem(SESSION_KEY, JSON.stringify(normalized));
         } catch (_) {}
+        if (typeof window.syncStudentIdentityUI === 'function') {
+            window.syncStudentIdentityUI(normalized);
+        }
         return normalized;
     }
 
@@ -1258,13 +1261,22 @@
         return section;
     }
 
+    function hasLocalAdminTopUniversities() {
+        try {
+            return localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY) !== null;
+        } catch (_) {
+            return false;
+        }
+    }
+
     function readAdminTopUniversitiesLocal() {
         try {
             const raw = localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY);
-            const parsed = raw ? JSON.parse(raw) : null;
+            if (raw === null) return null;
+            const parsed = JSON.parse(raw);
             return Array.isArray(parsed) ? parsed : [];
         } catch (_) {
-            return [];
+            return null;
         }
     }
 
@@ -1294,7 +1306,7 @@
         } catch (_) {}
 
         if (ads.length === 0 && Array.isArray(state.universities) && state.universities.length > 0) {
-            ads = state.universities
+            const flagged = state.universities
                 .filter(u =>
                     u.is_top_university === true ||
                     u.is_top_ad === true ||
@@ -1302,12 +1314,19 @@
                     Number(u.top_ad_order || u.top_rank || 0) > 0
                 )
                 .sort((a, b) => Number(a.top_ad_order || a.top_rank || 99) - Number(b.top_ad_order || b.top_rank || 99));
+            if (flagged.length > 0) {
+                ads = flagged;
+            }
         }
 
         if (ads.length === 0) {
             const localAdmin = readAdminTopUniversitiesLocal();
-            if (localAdmin.length > 0) {
+            if (localAdmin !== null) {
                 ads = localAdmin.filter(r => r && r.is_active !== false);
+                ads.sort((a, b) => Number(a?.ad_order ?? 999) - Number(b?.ad_order ?? 999));
+                state.topUniversities = ads.slice(0, 8);
+                renderTopUniversitiesSection();
+                return;
             }
         }
 
@@ -2290,10 +2309,10 @@
             ? `${rawUni || 'University'} (${selectedCampus} Campus)`
             : rawUni;
 
-        const modeMode = typeof window.currentFormMode !== 'undefined' ? window.currentFormMode : '';
+        const activeFormMode = window.currentFormMode || '';
         let assistanceType = document.getElementById('guide-assistance')?.value || 'Get Direct Admission';
-        if (modeMode === 'visiting') assistanceType = 'Visiting Application';
-        else if (modeMode === 'loan') assistanceType = 'Education Loan';
+        if (activeFormMode === 'visiting') assistanceType = 'Visiting Application';
+        else if (activeFormMode === 'loan') assistanceType = 'Education Loan';
 
         const inter1st = document.getElementById('guide-inter-1st')?.value.trim() || '';
         const inter2nd = document.getElementById('guide-inter-2nd')?.value.trim() || '';
@@ -3571,27 +3590,31 @@
         if (gtechPortalInitialized) return;
         gtechPortalInitialized = true;
 
-        ensureFilterBarVisible();
-        reorderFilterButtonsEntranceFirst();
-        syncAssistanceTypeSelectOptions();
-        ensureTopUniversitiesContainer();
+        try {
+            ensureFilterBarVisible();
+            reorderFilterButtonsEntranceFirst();
+            syncAssistanceTypeSelectOptions();
+            ensureTopUniversitiesContainer();
 
-        const searchInput = document.getElementById('uni-search');
-        if (searchInput) searchInput.value = '';
+            const searchInput = document.getElementById('uni-search');
+            if (searchInput) searchInput.value = '';
 
-        detectIncomingReferralLink();
-        handleScholarshipOptionChange();
-        listenToAuthChanges();
-        await restoreStudentSession();
-        await fetchUniversitiesFromSupabase();
-        await fetchInquiriesFromSupabase();
-        await loadActiveCarousel();
-        subscribeToStudentMailUpdates();
-        subscribeToUniversityScholarshipChanges();
+            detectIncomingReferralLink();
+            handleScholarshipOptionChange();
+            listenToAuthChanges();
+            await restoreStudentSession();
+            await fetchUniversitiesFromSupabase();
+            await fetchInquiriesFromSupabase();
+            await loadActiveCarousel();
+            subscribeToStudentMailUpdates();
+            subscribeToUniversityScholarshipChanges();
 
-        setInterval(() => {
-            nextSlide();
-        }, 4500);
+            setInterval(() => {
+                nextSlide();
+            }, 4500);
+        } catch (err) {
+            console.error('Portal initialization error:', err);
+        }
     }
 
     if (document.readyState === 'loading') {

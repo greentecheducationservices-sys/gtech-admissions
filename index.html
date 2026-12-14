@@ -434,10 +434,14 @@
 
             <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-sky-100 bg-sky-50 mb-10 sm:mb-12 shadow-lg">
                 <div id="about-carousel" class="relative aspect-[5/2] sm:aspect-auto sm:h-96 w-full flex transition-transform duration-700 bg-sky-100">
-                    <div class="w-full h-full shrink-0 bg-sky-100 animate-pulse"></div>
+                    <div class="w-full h-full shrink-0 bg-gradient-to-r from-[#0c2d57] via-sky-700 to-emerald-600 text-white flex flex-col items-center justify-center p-6 text-center">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-widest mb-2">5+ Years Trust</span>
+                        <h3 class="text-xl sm:text-3xl font-black">100+ Partner Universities &amp; Merit Scholarships</h3>
+                        <p class="text-xs sm:text-sm text-sky-100 mt-1 max-w-xl">Direct B.Tech &amp; Medical admissions guidance, campus visits, and education loan support.</p>
+                    </div>
                 </div>
-                <button type="button" onclick="prevSlide()" aria-label="Previous slide" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20">❮</button>
-                <button type="button" onclick="nextSlide()" aria-label="Next slide" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20">❯</button>
+                <button type="button" onclick="gtechSafePrevSlide()" aria-label="Previous slide" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20 cursor-pointer">❮</button>
+                <button type="button" onclick="gtechSafeNextSlide()" aria-label="Next slide" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 border border-sky-200 text-slate-800 text-xs sm:text-base flex items-center justify-center hover:bg-sky-600 hover:text-white shadow-md transition z-20 cursor-pointer">❯</button>
             </div>
 
             <!-- ATTRACTIVE ADMIN-CONTROLLED GTECH TOP UNIVERSITIES SHOWCASE -->
@@ -486,23 +490,23 @@
                 <p class="text-xs text-slate-600 mt-0.5">Select Entrance Exams to click <strong>Apply Now</strong> for the Gtech Application Form, or filter universities by region and budget.</p>
             </div>
             <div class="w-full md:w-72">
-                <input type="text" id="uni-search" autocomplete="off" oninput="renderUniversities()" placeholder="Search university, exam, city, or branch..." class="w-full bg-white border border-sky-200 rounded-2xl px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-xs">
+                <input type="text" id="uni-search" autocomplete="off" oninput="gtechSafeRenderUniversities()" placeholder="Search university, exam, city, or branch..." class="w-full bg-white border border-sky-200 rounded-2xl px-4 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-xs">
             </div>
         </div>
 
         <div id="state-filter-bar" class="flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none">
-            <button type="button" onclick="setStateFilter('Entrance Exams')" data-state="Entrance Exams" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-50 transition whitespace-nowrap shrink-0">
+            <button type="button" onclick="gtechSafeSetStateFilter('Entrance Exams')" data-state="Entrance Exams" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-50 transition whitespace-nowrap shrink-0 cursor-pointer">
                 <i class="fa-solid fa-file-pen mr-1"></i>Entrance Exams
             </button>
-            <button type="button" onclick="setStateFilter('ALL')" data-state="ALL" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition whitespace-nowrap shrink-0">All Regions</button>
-            <button type="button" onclick="setStateFilter('Andhra Pradesh')" data-state="Andhra Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Andhra Pradesh</button>
-            <button type="button" onclick="setStateFilter('Telangana')" data-state="Telangana" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Telangana</button>
-            <button type="button" onclick="setStateFilter('Chennai / Tamil Nadu')" data-state="Chennai / Tamil Nadu" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Chennai / Tamil Nadu</button>
-            <button type="button" onclick="setStateFilter('Karnataka / Bangalore')" data-state="Karnataka / Bangalore" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Karnataka / Bangalore</button>
-            <button type="button" onclick="setStateFilter('Uttar Pradesh')" data-state="Uttar Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Uttar Pradesh</button>
-            <button type="button" onclick="setStateFilter('Madhya Pradesh')" data-state="Madhya Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Madhya Pradesh</button>
-            <button type="button" onclick="setStateFilter('Maharashtra')" data-state="Maharashtra" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Maharashtra</button>
-            <button type="button" onclick="setStateFilter('Gujarat')" data-state="Gujarat" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0">Gujarat</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('ALL')" data-state="ALL" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">All Regions</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Andhra Pradesh')" data-state="Andhra Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Andhra Pradesh</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Telangana')" data-state="Telangana" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Telangana</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Chennai / Tamil Nadu')" data-state="Chennai / Tamil Nadu" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Chennai / Tamil Nadu</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Karnataka / Bangalore')" data-state="Karnataka / Bangalore" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Karnataka / Bangalore</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Uttar Pradesh')" data-state="Uttar Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Uttar Pradesh</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Madhya Pradesh')" data-state="Madhya Pradesh" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Madhya Pradesh</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Maharashtra')" data-state="Maharashtra" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Maharashtra</button>
+            <button type="button" onclick="gtechSafeSetStateFilter('Gujarat')" data-state="Gujarat" class="state-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 transition whitespace-nowrap shrink-0 cursor-pointer">Gujarat</button>
         </div>
 
         <div id="active-budget-filter-bar" class="mt-3 p-3.5 rounded-2xl bg-white border border-sky-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
@@ -523,7 +527,7 @@
                 <button
                     type="button"
                     onclick="const inp = document.getElementById('active-budget-input'); if (inp) inp.value = ''; clearGlobalMarksFilter();"
-                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition"
+                    class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
                 >
                     Reset Budget
                 </button>
@@ -594,15 +598,25 @@
     <!-- Universities / Entrance Exams Grid -->
     <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-14">
         <div id="universities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <article class="bg-white rounded-3xl p-6 border border-sky-100 shadow-xs space-y-2">
-                <span class="text-[11px] font-extrabold uppercase text-sky-700">B.Tech Admissions 2026–27 • Merit Scholarships</span>
-                <h3 class="text-lg font-black text-slate-900">Top Engineering Universities in Andhra Pradesh, Tamil Nadu &amp; Karnataka</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Compare CSE, AI &amp; ML, Data Science, ECE, EEE, and Mechanical B.Tech programs across Deemed, State, and Autonomous universities with tuition fee concessions based on Inter, PCM, JEE, and AP EAMCET ranks.</p>
+            <article class="bg-white rounded-3xl p-6 border border-sky-100 shadow-xs space-y-3 flex flex-col justify-between">
+                <div class="space-y-2">
+                    <span class="text-[11px] font-extrabold uppercase text-sky-700">B.Tech Admissions 2026–27 • Merit Scholarships</span>
+                    <h3 class="text-lg font-black text-slate-900">Top Engineering Universities in Andhra Pradesh, Tamil Nadu &amp; Karnataka</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Compare CSE, AI &amp; ML, Data Science, ECE, EEE, and Mechanical B.Tech programs across Deemed, State, and Autonomous universities with tuition fee concessions based on Inter, PCM, JEE, and AP EAMCET ranks.</p>
+                </div>
+                <button type="button" onclick="openGtechFormModal({ mode: 'scholarship', targetName: 'Top Engineering Universities' })" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 text-white font-black text-xs cursor-pointer">
+                    Apply for Direct Admission
+                </button>
             </article>
-            <article class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-xs space-y-2">
-                <span class="text-[11px] font-extrabold uppercase text-emerald-700">Top Universities Across India</span>
-                <h3 class="text-lg font-black text-slate-900">Direct B.Tech &amp; Medical Admissions — Gujarat, Maharashtra, UP &amp; Telangana</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">Explore partner institutions across India with merit-based fee guidance, campus visiting support, and education loan assistance.</p>
+            <article class="bg-white rounded-3xl p-6 border border-emerald-100 shadow-xs space-y-3 flex flex-col justify-between">
+                <div class="space-y-2">
+                    <span class="text-[11px] font-extrabold uppercase text-emerald-700">Top Universities Across India</span>
+                    <h3 class="text-lg font-black text-slate-900">Direct B.Tech &amp; Medical Admissions — Gujarat, Maharashtra, UP &amp; Telangana</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">Explore partner institutions across India with merit-based fee guidance, campus visiting support, and education loan assistance.</p>
+                </div>
+                <button type="button" onclick="openGtechFormModal({ mode: 'scholarship', targetName: 'All-India Partner Universities' })" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black text-xs cursor-pointer">
+                    Apply for Direct Admission
+                </button>
             </article>
         </div>
     </main>
@@ -666,7 +680,7 @@
                     <h4 class="text-xs sm:text-sm font-black leading-tight text-white">Congrats! Welcome to the Gtech Family</h4>
                 </div>
             </div>
-            <button type="button" onclick="closeEarlyOfferPopup()" aria-label="Close offer pop-up" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0 transition">
+            <button type="button" onclick="closeEarlyOfferPopup()" aria-label="Close offer pop-up" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0 transition cursor-pointer">
                 ✕
             </button>
         </div>
@@ -855,7 +869,7 @@
                         <label id="guide-target-label" for="guide-uni" class="block text-[11px] font-bold text-slate-700 mb-1">
                             <i class="fa-solid fa-university text-sky-600 mr-1"></i>Preferred University / Exam (Optional)
                         </label>
-                        <input type="text" id="guide-uni" oninput="populateCampusSelectForUniversity(this.value)" placeholder="e.g. VIT, SRM, AP EAMCET" class="w-full bg-white border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="guide-uni" oninput="if (typeof populateCampusSelectForUniversity === 'function') populateCampusSelectForUniversity(this.value)" placeholder="e.g. VIT, SRM, AP EAMCET" class="w-full bg-white border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
                     </div>
 
                     <div>
@@ -888,12 +902,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label for="guide-inter-1st" class="block text-[11px] font-bold text-slate-700 mb-1">Inter 1st Year Marks</label>
-                            <input type="text" id="guide-inter-1st" inputMode="numeric" placeholder="e.g. 445" oninput="sanitizeNumericInput(this, 3); calculateIntermediateTotal()" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 font-mono focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="guide-inter-1st" inputMode="numeric" placeholder="e.g. 445" oninput="sanitizeNumericInput(this, 3); gtechSafeCalcInterTotal()" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 font-mono focus:outline-none focus:border-indigo-500">
                         </div>
 
                         <div>
                             <label for="guide-inter-2nd" class="block text-[11px] font-bold text-slate-700 mb-1">Inter 2nd Year Marks</label>
-                            <input type="text" id="guide-inter-2nd" inputMode="numeric" placeholder="e.g. 495" oninput="sanitizeNumericInput(this, 3); calculateIntermediateTotal()" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 font-mono focus:outline-none focus:border-indigo-500">
+                            <input type="text" id="guide-inter-2nd" inputMode="numeric" placeholder="e.g. 495" oninput="sanitizeNumericInput(this, 3); gtechSafeCalcInterTotal()" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-900 font-mono focus:outline-none focus:border-indigo-500">
                         </div>
 
                         <div>
@@ -1187,7 +1201,7 @@
             <p id="gtech-toast-title" class="text-xs font-black text-slate-900">Success</p>
             <p id="gtech-toast-msg" class="text-[11px] text-slate-600 mt-0.5 leading-snug"></p>
         </div>
-        <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-xs ml-2">✕</button>
+        <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-slate-700 text-xs ml-2 cursor-pointer">✕</button>
     </div>
 
     <script>
@@ -1200,10 +1214,122 @@
         let gtechAuthPending = null;
         let gtechAuthTimer = null;
         let currentFormMode = 'scholarship';
+        let gtechCarouselIndex = 0;
 
         /* =====================================================================
-         * ADMIN-CONTROLLED GTECH TOP UNIVERSITIES
-         * ===================================================================== */
+- SAFE FALLBACKS FOR CAROUSEL, CARDS & BUTTONS
+- ===================================================================== */
+        function gtechSafeToast(title, msg) {
+            if (typeof window.showToast === 'function') {
+                window.showToast(title, msg);
+                return;
+            }
+            const toast = document.getElementById('gtech-toast');
+            const titleEl = document.getElementById('gtech-toast-title');
+            const msgEl = document.getElementById('gtech-toast-msg');
+            if (titleEl) titleEl.textContent = title || 'Notice';
+            if (msgEl) msgEl.textContent = msg || '';
+            if (toast) {
+                toast.classList.remove('hidden');
+                toast.classList.add('flex');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex');
+                }, 3500);
+            }
+        }
+
+        function sanitizeNumericInput(el, maxLen = 15) {
+            if (!el) return;
+            el.value = String(el.value || '').replace(/\D/g, '').slice(0, maxLen);
+        }
+
+        function gtechSafeCalcInterTotal() {
+            if (typeof window.calculateIntermediateTotal === 'function') {
+                window.calculateIntermediateTotal();
+                return;
+            }
+            const y1 = Number(document.getElementById('guide-inter-1st')?.value || 0);
+            const y2 = Number(document.getElementById('guide-inter-2nd')?.value || 0);
+            const totalEl = document.getElementById('guide-inter-total');
+            if (totalEl) {
+                totalEl.value = (y1 || y2) ? String(y1 + y2) : '';
+            }
+        }
+
+        function ensureCarouselSlides() {
+            const track = document.getElementById('about-carousel');
+            if (!track) return;
+            const slides = track.children;
+            if (slides.length <= 1) {
+                track.innerHTML = `
+                    <div class="w-full h-full shrink-0 bg-gradient-to-r from-[#0c2d57] via-sky-700 to-emerald-600 text-white flex flex-col items-center justify-center p-6 text-center">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-widest mb-2">5+ Years Trust</span>
+                        <h3 class="text-xl sm:text-3xl font-black">100+ Partner Universities &amp; Merit Scholarships</h3>
+                        <p class="text-xs sm:text-sm text-sky-100 mt-1 max-w-xl">Direct B.Tech &amp; Medical admissions guidance, campus visits, and education loan support.</p>
+                    </div>
+                    <div class="w-full h-full shrink-0 bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700 text-white flex flex-col items-center justify-center p-6 text-center">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-[10px] font-black uppercase tracking-widest mb-2">Campus Visits &amp; Loans</span>
+                        <h3 class="text-xl sm:text-3xl font-black">Free Campus Visits &amp; Education Loan Guidance</h3>
+                        <p class="text-xs sm:text-sm text-emerald-100 mt-1 max-w-xl">Check marks-based fee concessions, book guided campus visits, and apply for loans easily.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function gtechSafePrevSlide() {
+            if (typeof window.prevSlide === 'function') {
+                try { window.prevSlide(); return; } catch (_) {}
+            }
+            ensureCarouselSlides();
+            const track = document.getElementById('about-carousel');
+            if (!track || track.children.length === 0) return;
+            gtechCarouselIndex = (gtechCarouselIndex - 1 + track.children.length) % track.children.length;
+            track.style.transform = `translateX(-${gtechCarouselIndex * 100}%)`;
+        }
+
+        function gtechSafeNextSlide() {
+            if (typeof window.nextSlide === 'function') {
+                try { window.nextSlide(); return; } catch (_) {}
+            }
+            ensureCarouselSlides();
+            const track = document.getElementById('about-carousel');
+            if (!track || track.children.length === 0) return;
+            gtechCarouselIndex = (gtechCarouselIndex + 1) % track.children.length;
+            track.style.transform = `translateX(-${gtechCarouselIndex * 100}%)`;
+        }
+
+        function gtechSafeSetStateFilter(stateVal) {
+            document.querySelectorAll('#state-filter-bar .state-btn').forEach(btn => {
+                const active = btn.getAttribute('data-state') === stateVal;
+                btn.classList.toggle('bg-sky-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-slate-700', !active);
+            });
+            if (typeof window.setStateFilter === 'function') {
+                try { window.setStateFilter(stateVal); return; } catch (_) {}
+            }
+            gtechSafeRenderUniversities();
+        }
+
+        function gtechSafeRenderUniversities() {
+            if (typeof window.renderUniversities === 'function') {
+                try { window.renderUniversities(); return; } catch (_) {}
+            }
+            const grid = document.getElementById('universities-grid');
+            const search = (document.getElementById('uni-search')?.value || '').trim().toLowerCase();
+            if (!grid) return;
+            const cards = Array.from(grid.children);
+            cards.forEach(card => {
+                const match = !search || (card.textContent || '').toLowerCase().includes(search);
+                card.classList.toggle('hidden', !match);
+            });
+        }
+
+        /* =====================================================================
+- ADMIN-CONTROLLED GTECH TOP UNIVERSITIES
+- ===================================================================== */
         function getAdminTopUniversitiesFromLocal() {
             try {
                 const raw = localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY);
@@ -1224,7 +1350,6 @@
         window.setAdminTopUniversities = setAdminTopUniversities;
 
         async function loadAdminTopUniversities() {
-            // 1. Try Supabase admin-marked Top Universities (`is_top_university = true`)
             try {
                 const sb = window.supabaseClient || window.sb;
                 if (sb && typeof sb.from === 'function') {
@@ -1242,14 +1367,12 @@
                 }
             } catch (_) {}
 
-            // 2. Fallback to Admin-saved localStorage list
             const savedAdminList = getAdminTopUniversitiesFromLocal();
             if (savedAdminList.length > 0) {
                 renderAdminTopUniversities(savedAdminList);
                 return;
             }
 
-            // 3. Fallback to global university catalog if flagged by admin (`isTopUniversity` / `is_top_university`)
             const globalCatalog = Array.isArray(window.GTECH_UNIVERSITIES) ? window.GTECH_UNIVERSITIES : [];
             const flagged = globalCatalog.filter(u => u && (u.is_top_university || u.isTopUniversity || u.featured));
             renderAdminTopUniversities(flagged.length > 0 ? flagged : globalCatalog.slice(0, 4));
@@ -1321,8 +1444,8 @@
         }
 
         /* =====================================================================
-         * AUTHENTICATION & SESSION MANAGEMENT
-         * ===================================================================== */
+- AUTHENTICATION & SESSION MANAGEMENT
+- ===================================================================== */
         function getRegisteredStudentsMap() {
             try {
                 return JSON.parse(localStorage.getItem(REGISTERED_STUDENTS_KEY) || '{}') || {};
@@ -1495,7 +1618,9 @@
             document.getElementById('auth-first-screen')?.classList.add('hidden');
             document.getElementById('home-page-content')?.classList.remove('hidden');
             document.getElementById('state-filter-bar')?.classList.remove('hidden');
+            ensureCarouselSlides();
             loadAdminTopUniversities();
+            gtechSafeRenderUniversities();
         }
 
         function switchFirstScreenMode(mode) {
@@ -1618,7 +1743,7 @@
 
                 document.getElementById('first-login-otp-box')?.classList.remove('hidden');
                 startFirstOtpTimer('first-login-timer', 'btn-first-login-resend');
-                if (typeof showToast === 'function') showToast('OTP Sent', `Login OTP sent to ${email}`);
+                gtechSafeToast('OTP Sent', `Login OTP sent to ${email}`);
             } catch (err) {
                 if (errEl) { errEl.textContent = err.message || 'Failed to send OTP.'; errEl.classList.remove('hidden'); }
             } finally {
@@ -1659,7 +1784,7 @@
                     }
                 }).catch(() => {});
 
-                if (typeof showToast === 'function') showToast('Login Successful', `Welcome back (${session.gtech_id})`);
+                gtechSafeToast('Login Successful', `Welcome back (${session.gtech_id})`);
                 goToHomePage(session);
             } catch (err) {
                 if (errEl) { errEl.textContent = err.message || 'Invalid or expired OTP code.'; errEl.classList.remove('hidden'); }
@@ -1692,7 +1817,7 @@
 
                 document.getElementById('first-reg-otp-box')?.classList.remove('hidden');
                 startFirstOtpTimer('first-reg-timer', 'btn-first-reg-resend');
-                if (typeof showToast === 'function') showToast('OTP Sent', `Verification OTP sent to ${email}`);
+                gtechSafeToast('OTP Sent', `Verification OTP sent to ${email}`);
             } catch (err) {
                 if (errEl) { errEl.textContent = err.message || 'Failed to send OTP.'; errEl.classList.remove('hidden'); }
             } finally {
@@ -1736,7 +1861,7 @@
                     }
                 }).catch(() => {});
 
-                if (typeof showToast === 'function') showToast('Registered!', `Welcome ${session.name}! Gtech ID: ${session.gtech_id}`);
+                gtechSafeToast('Registered!', `Welcome ${session.name}! Gtech ID: ${session.gtech_id}`);
                 goToHomePage(session);
 
                 const offerModal = document.getElementById('early-offer-center-modal');
@@ -1749,8 +1874,8 @@
         }
 
         /* =====================================================================
-         * APPLICATION SUBMISSION & AUTOMATIC CONFIRMATION EMAIL
-         * ===================================================================== */
+- APPLICATION SUBMISSION & AUTOMATIC CONFIRMATION EMAIL
+- ===================================================================== */
         async function sendApplicationSubmittedEmails(formData) {
             const universityLabel = formData.university || 'Selected University';
             const studentSubject = `Application Submitted to ${universityLabel} — Gtech Admissions (${formData.gtechId})`;
@@ -1772,7 +1897,6 @@
             const adminSubject = `Application Submitted to ${universityLabel} • ${formData.studentName} (${formData.gtechId})`;
 
             await Promise.allSettled([
-                // 1. Automatic Email to Student
                 postMailApi({
                     action: 'send-notification',
                     to: formData.email,
@@ -1781,7 +1905,6 @@
                     text: studentMessage,
                     details: formData
                 }),
-                // 2. Automatic Alert Email to Admin
                 postMailApi({
                     action: 'send-notification',
                     to: 'admin@gtechadmissions.com',
@@ -1820,12 +1943,10 @@
             if (submitLabel) submitLabel.textContent = 'SUBMITTING & SENDING EMAIL...';
 
             try {
-                // Delegate to existing app.js submission logic if defined
                 if (typeof window.handleGuidanceSubmission === 'function') {
                     await window.handleGuidanceSubmission(event);
                 }
 
-                // Send automatic confirmation email stating application submitted to the university
                 await sendApplicationSubmittedEmails({
                     gtechId,
                     studentName,
@@ -1846,14 +1967,9 @@
 
                 closeScholarshipApplicationModal();
                 openExpertCallbackPopup(university, email);
-
-                if (typeof showToast === 'function') {
-                    showToast('Application Submitted', `Confirmation email sent to ${email} for ${university}.`);
-                }
+                gtechSafeToast('Application Submitted', `Confirmation email sent to ${email} for ${university}.`);
             } catch (err) {
-                if (typeof showToast === 'function') {
-                    showToast('Submission Notice', err?.message || 'Application saved. Please check your email.');
-                }
+                gtechSafeToast('Submission Notice', err?.message || 'Application saved. Please check your email.');
             } finally {
                 if (submitBtn) submitBtn.disabled = false;
                 if (submitLabel) submitLabel.textContent = originalLabel;
@@ -1993,6 +2109,7 @@
             if (!grid) return;
 
             grid.querySelectorAll('button, a').forEach(el => {
+                if (el.dataset.gtechEnhanced === '1') return;
                 const text = (el.textContent || '').trim().toLowerCase();
                 if (text.includes('visiting') || text.includes('expert') || text.includes('concession')) {
                     el.remove();
@@ -2013,6 +2130,7 @@
                         card?.querySelector('h3, h4')?.textContent?.trim() ||
                         card?.textContent?.split('\n').map(s => s.trim()).find(Boolean) ||
                         'Entrance Exam';
+                    el.dataset.gtechEnhanced = '1';
                     el.innerHTML = '<i class="fa-solid fa-file-pen"></i> Apply Now';
                     el.onclick = function(ev) {
                         ev.preventDefault();
@@ -2023,7 +2141,16 @@
             });
         }
 
+        window.addEventListener('error', (event) => {
+            if (event?.message && !event.message.includes('ResizeObserver')) {
+                gtechSafeToast('Script Error Caught', event.message);
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
+            ensureCarouselSlides();
+            loadAdminTopUniversities();
+
             const params = new URLSearchParams(window.location.search);
             const ref = params.get('ref');
             if (ref) {
@@ -2049,8 +2176,10 @@
                 new MutationObserver(enhanceEntranceExamCards).observe(grid, { childList: true, subtree: true });
             }
 
-            // Load admin-controlled Top Universities after app.js initializes
-            setTimeout(loadAdminTopUniversities, 300);
+            setTimeout(() => {
+                ensureCarouselSlides();
+                loadAdminTopUniversities();
+            }, 400);
         });
     </script>
     <script src="./app.js"></script>

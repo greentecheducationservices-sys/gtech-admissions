@@ -104,31 +104,49 @@ function verifyOtpToken({ token, email, purpose, code }) {
   return { valid: true };
 }
 
-function buildStyledNotificationHtml({ subject, text, details, eventType }) {
-  const isRegistration = String(eventType || '').includes('register');
-  const badgeText = isRegistration ? 'NEW REGISTRATION' : 'NEW APPLICATION';
-  const accentColor = isRegistration ? '#0284c7' : '#4f46e5';
+function buildStyledNotificationHtml({ subject, text, details, eventType, recipientEmail }) {
+  const cleanEvent = String(eventType || '').trim().toLowerCase();
+  const isStudentSubmission = cleanEvent === 'application_submitted_university';
+  const isRegistration = cleanEvent.includes('register');
+
+  const badgeText = isStudentSubmission
+    ? 'APPLICATION SUBMITTED TO UNIVERSITY'
+    : isRegistration
+      ? 'NEW REGISTRATION'
+      : 'NEW APPLICATION';
+
+  const accentColor = isStudentSubmission
+    ? '#059669'
+    : isRegistration
+      ? '#0284c7'
+      : '#4f46e5';
 
   const d = details && typeof details === 'object' ? details : {};
   const studentName = formatDetailValue(d.student_name || d.name || d.full_name || '');
   const gtechId = formatDetailValue(d.gtech_id || d.student_id || '');
   const phoneNumber = formatDetailValue(d.phone_number || d.phone || d.mobile || '');
+  const universityOrExam = formatDetailValue(d.university_or_exam || d.uni || '');
   const marksApplied = formatDetailValue(d.marks_applied || d.jee_score || 'Not Provided');
+
+  const hiddenKeys = new Set([
+    'student_name',
+    'name',
+    'full_name',
+    'gtech_id',
+    'student_id',
+    'phone_number',
+    'phone',
+    'mobile',
+    'marks_applied',
+    'jee_score',
+  ]);
+  if (isStudentSubmission && d.university_or_exam) {
+    hiddenKeys.add('university_or_exam');
+  }
 
   const extraEntries = Object.entries(d).filter(([k, v]) => {
     if (v === null || v === undefined || String(v).trim() === '') return false;
-    return ![
-      'student_name',
-      'name',
-      'full_name',
-      'gtech_id',
-      'student_id',
-      'phone_number',
-      'phone',
-      'mobile',
-      'marks_applied',
-      'jee_score'
-    ].includes(k);
+    return !hiddenKeys.has(k);
   });
 
   const extraRows = extraEntries
@@ -145,6 +163,10 @@ function buildStyledNotificationHtml({ subject, text, details, eventType }) {
     )
     .join('');
 
+  const footerText = isStudentSubmission
+    ? `Confirmation sent to <strong>${escapeHtml(recipientEmail || '')}</strong> • <strong>Gtech Admissions</strong>`
+    : `Automated notification from <strong>Gtech Admissions</strong> to <strong>${escapeHtml(ADMIN_EMAIL)}</strong>`;
+
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background-color: #f1f5f9; padding: 28px 14px; margin: 0;">
       <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);">
@@ -156,20 +178,28 @@ function buildStyledNotificationHtml({ subject, text, details, eventType }) {
             ${escapeHtml(subject)}
           </h1>
           <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.88);">
-            GreenTech Education Consultancy &amp; Services • Admissions Alert
+            GreenTech Education Consultancy &amp; Services • ${isStudentSubmission ? 'Application Confirmation' : 'Admissions Alert'}
           </p>
         </div>
 
         <div style="padding: 24px 28px;">
-          <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #334155;">
+          <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: #334155; white-space: pre-line;">
             ${escapeHtml(text)}
           </p>
 
           <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px;">
             <div style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #0369a1; margin-bottom: 10px;">
-              Key Student Summary
+              ${isStudentSubmission ? 'Submitted Application Summary' : 'Key Student Summary'}
             </div>
             <table style="width: 100%; border-collapse: collapse;">
+              ${
+                isStudentSubmission
+                  ? `<tr>
+                      <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600; width: 38%;">University / Exam</td>
+                      <td style="padding: 6px 0; font-size: 14px; color: #047857; font-weight: 800;">${escapeHtml(universityOrExam)}</td>
+                    </tr>`
+                  : ''
+              }
               <tr>
                 <td style="padding: 6px 0; font-size: 13px; color: #64748b; font-weight: 600; width: 38%;">Student Name</td>
                 <td style="padding: 6px 0; font-size: 14px; color: #0f172a; font-weight: 800;">${escapeHtml(studentName)}</td>
@@ -199,7 +229,7 @@ function buildStyledNotificationHtml({ subject, text, details, eventType }) {
         </div>
 
         <div style="background: #f8fafc; padding: 14px 28px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; text-align: center;">
-          Automated notification from <strong>Gtech Admissions</strong> to <strong>${escapeHtml(ADMIN_EMAIL)}</strong>
+          ${footerText}
         </div>
       </div>
     </div>
@@ -309,6 +339,11 @@ export default async function handler(req, res) {
       const to = isAdminOnlyEvent
         ? ADMIN_EMAIL
         : String(body.to || ADMIN_EMAIL).trim();
+
+      if (!to || !to.includes('@')) {
+        return res.status(400).json({ message: 'Valid recipient email is required.' });
+      }
+
       const subject = String(body.subject || 'Gtech Admissions Notification').trim();
       const text = String(body.text || '').trim();
       const details = body.details && typeof body.details === 'object' ? body.details : null;
@@ -328,7 +363,13 @@ export default async function handler(req, res) {
         to,
         subject,
         text: `${text}${detailsLines}`.trim(),
-        html: buildStyledNotificationHtml({ subject, text, details, eventType }),
+        html: buildStyledNotificationHtml({
+          subject,
+          text,
+          details,
+          eventType,
+          recipientEmail: to,
+        }),
       });
 
       return res.status(200).json({

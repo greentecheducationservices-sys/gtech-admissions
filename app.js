@@ -1,6 +1,8 @@
 const SUPABASE_URL = 'https://yefezksjguqjabhjlwqj.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_AatsIdadiJTKodPXVoDUkg_deaHj95i';
-var _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var _supabase = (window.supabase && typeof window.supabase.createClient === 'function')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 const ADMIN_EMAIL = 'admin@gtechadmissions.com';
 const OTP_BACKEND_URL = window.GTECH_OTP_API || '/api/mail';
@@ -191,7 +193,7 @@ function syncPageScreenVisibility(forceShowHome = false) {
     }
 }
 
-function hideAddedMarksBudgetFilterBar() {
+function ensureFilterBarVisible() {
     const stateBar = document.getElementById('state-filter-bar');
     if (stateBar) {
         stateBar.classList.remove('hidden');
@@ -206,19 +208,6 @@ function hideAddedMarksBudgetFilterBar() {
             btn.style.display = 'inline-flex';
         });
     }
-
-    const idsToHide = [
-        'instant-scholarship-checker',
-        'home-cards-filter-section',
-        'marks-budget-filter-bar',
-        'sch-filter-bar',
-        'global-scholarship-filter'
-    ];
-
-    idsToHide.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-    });
 }
 
 function reorderFilterButtonsEntranceFirst() {
@@ -898,22 +887,24 @@ async function generateNextGtechId(email = '') {
 
     let maxNumber = 6000;
     try {
-        const { data } = await _supabase
-            .from('student_profiles')
-            .select('id, student_id');
+        if (_supabase) {
+            const { data } = await _supabase
+                .from('student_profiles')
+                .select('id, student_id');
 
-        if (Array.isArray(data)) {
-            data.forEach(row => {
-                [row.student_id, row.id].forEach(val => {
-                    const match = String(val || '').toUpperCase().match(/^GTECH(\d+)$/);
-                    if (match) {
-                        const num = parseInt(match[1], 10);
-                        if (!Number.isNaN(num) && num > maxNumber) {
-                            maxNumber = num;
+            if (Array.isArray(data)) {
+                data.forEach(row => {
+                    [row.student_id, row.id].forEach(val => {
+                        const match = String(val || '').toUpperCase().match(/^GTECH(\d+)$/);
+                        if (match) {
+                            const num = parseInt(match[1], 10);
+                            if (!Number.isNaN(num) && num > maxNumber) {
+                                maxNumber = num;
+                            }
                         }
-                    }
+                    });
                 });
-            });
+            }
         }
     } catch (err) {
         console.warn('Sequence check note:', err.message);
@@ -1040,11 +1031,6 @@ async function loadActiveCarousel() {
     const carousel = document.getElementById('about-carousel');
     if (!carousel) return;
 
-    const { data, error } = await _supabase
-        .from('carousel_images')
-        .select('*')
-        .order('id', { ascending: true });
-
     const defaultSlides = [
         {
             id: 1,
@@ -1057,6 +1043,17 @@ async function loadActiveCarousel() {
             title: 'Gtech Carousel Slide 2'
         }
     ];
+
+    let data = null;
+    let error = null;
+    if (_supabase) {
+        const res = await _supabase
+            .from('carousel_images')
+            .select('*')
+            .order('id', { ascending: true });
+        data = res.data;
+        error = res.error;
+    }
 
     const validAdminSlides = (!error && Array.isArray(data))
         ? data
@@ -1260,19 +1257,19 @@ window.setTopUniversitiesByAdmin = setTopUniversitiesByAdmin;
 async function fetchTopUniversitiesFromSupabase() {
     let ads = [];
 
-    // 1. Dedicated admin-managed `top_universities` table
     try {
-        const { data: dedicatedRows, error } = await _supabase
-            .from('top_universities')
-            .select('*')
-            .order('ad_order', { ascending: true });
+        if (_supabase) {
+            const { data: dedicatedRows, error } = await _supabase
+                .from('top_universities')
+                .select('*')
+                .order('ad_order', { ascending: true });
 
-        if (!error && Array.isArray(dedicatedRows) && dedicatedRows.length > 0) {
-            ads = dedicatedRows.filter(r => r.is_active !== false);
+            if (!error && Array.isArray(dedicatedRows) && dedicatedRows.length > 0) {
+                ads = dedicatedRows.filter(r => r.is_active !== false);
+            }
         }
     } catch (_) {}
 
-    // 2. Admin-flagged rows in `universities` table (`is_top_university`, `is_top_ad`, `top_university`, `top_ad_order`)
     if (ads.length === 0 && Array.isArray(state.universities) && state.universities.length > 0) {
         ads = state.universities
             .filter(u =>
@@ -1284,7 +1281,6 @@ async function fetchTopUniversitiesFromSupabase() {
             .sort((a, b) => Number(a.top_ad_order || a.top_rank || 99) - Number(b.top_ad_order || b.top_rank || 99));
     }
 
-    // 3. Admin localStorage override
     if (ads.length === 0) {
         const localAdmin = readAdminTopUniversitiesLocal();
         if (localAdmin.length > 0) {
@@ -1292,7 +1288,6 @@ async function fetchTopUniversitiesFromSupabase() {
         }
     }
 
-    // 4. Fallback to first 4 non-exam universities
     if (ads.length === 0 && Array.isArray(state.universities) && state.universities.length > 0) {
         ads = state.universities.filter(u => !isEntranceExamOnlyMode(u)).slice(0, 4);
     }
@@ -1728,17 +1723,25 @@ function refreshSingleUniversityCalcUI(uniKey) {
 }
 
 async function fetchUniversitiesFromSupabase() {
+    if (!_supabase) {
+        await fetchTopUniversitiesFromSupabase();
+        return;
+    }
     const { data, error } = await _supabase.from('universities').select('*');
     if (error) {
         console.error('Error fetching universities:', error.message);
+        await fetchTopUniversitiesFromSupabase();
         return;
     }
-    state.universities = data || [];
-    renderUniversities();
+    if (Array.isArray(data) && data.length > 0) {
+        state.universities = data;
+        renderUniversities();
+    }
     await fetchTopUniversitiesFromSupabase();
 }
 
 async function fetchInquiriesFromSupabase() {
+    if (!_supabase) return;
     const { data, error } = await _supabase.from('inquiries').select('*').order('created_at', { ascending: false });
     if (!error) state.inquiries = data || [];
 }
@@ -1765,13 +1768,17 @@ function setStateFilter(stateName) {
 }
 
 function renderUniversities() {
-    hideAddedMarksBudgetFilterBar();
+    ensureFilterBarVisible();
     reorderFilterButtonsEntranceFirst();
     ensureTopUniversitiesContainer();
 
     const grid = document.getElementById('universities-grid');
     const searchInput = document.getElementById('uni-search');
     const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+
+    if (!Array.isArray(state.universities) || state.universities.length === 0) {
+        return;
+    }
 
     const filteredWithMeta = state.universities
         .map((uni, idx) => ({ uni, idx }))
@@ -1899,7 +1906,7 @@ function renderUniversities() {
                     </div>
 
                     <div class="p-4 sm:p-5 pt-0">
-                        <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Apply Entrance Exam')" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Apply Entrance Exam')" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-file-pen"></i> Apply Now
                         </button>
                     </div>
@@ -2071,7 +2078,7 @@ function renderUniversities() {
                     </div>
 
                     <div class="p-4 sm:p-5 pt-0">
-                        <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Get Direct Admission')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Get Direct Admission')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
                             <i class="fa-solid fa-award"></i> Scholarship Form
                         </button>
                     </div>
@@ -2128,7 +2135,7 @@ function renderUniversities() {
                 </div>
 
                 <div class="p-4 sm:p-5 pt-0">
-                    <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Get Direct Admission')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <button type="button" onclick="openScholarshipModal('${safeUniName}', 'Get Direct Admission')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
                         <i class="fa-solid fa-award"></i> Scholarship Form
                     </button>
                 </div>
@@ -2230,11 +2237,11 @@ async function handleGuidanceSubmission(e) {
     const previousBtnText = submitLabelEl?.textContent || 'SUBMIT APPLICATION';
     if (submitBtn && submitBtn.dataset.submitting === 'true') return;
 
-    const name = document.getElementById('guide-name').value.trim();
-    const phone = document.getElementById('guide-phone').value.replace(/\D+/g, '').trim();
-    const email = document.getElementById('guide-email').value.trim().toLowerCase();
-    const course = document.getElementById('guide-course').value;
-    const rawUni = document.getElementById('guide-uni').value.trim();
+    const name = document.getElementById('guide-name')?.value.trim() || '';
+    const phone = (document.getElementById('guide-phone')?.value || '').replace(/\D+/g, '').trim();
+    const email = (document.getElementById('guide-email')?.value || '').trim().toLowerCase();
+    const course = document.getElementById('guide-course')?.value || '';
+    const rawUni = document.getElementById('guide-uni')?.value.trim() || '';
     const campusWrap = document.getElementById('guide-campus-wrap');
     const selectedCampus = (campusWrap && !campusWrap.classList.contains('hidden'))
         ? (document.getElementById('guide-campus')?.value || '').trim()
@@ -2244,16 +2251,16 @@ async function handleGuidanceSubmission(e) {
         : rawUni;
 
     const modeMode = typeof currentFormMode !== 'undefined' ? currentFormMode : '';
-    let assistanceType = document.getElementById('guide-assistance').value;
+    let assistanceType = document.getElementById('guide-assistance')?.value || 'Get Direct Admission';
     if (modeMode === 'visiting') assistanceType = 'Visiting Application';
     else if (modeMode === 'loan') assistanceType = 'Education Loan';
 
-    const inter1st = document.getElementById('guide-inter-1st').value.trim();
-    const inter2nd = document.getElementById('guide-inter-2nd').value.trim();
-    const interTotal = document.getElementById('guide-inter-total').value.trim();
-    const pcm600 = document.getElementById('guide-pcm-600').value.trim();
-    const jeeMarks = document.getElementById('guide-jee').value.trim();
-    const eamcetRank = document.getElementById('guide-eamcet').value.trim();
+    const inter1st = document.getElementById('guide-inter-1st')?.value.trim() || '';
+    const inter2nd = document.getElementById('guide-inter-2nd')?.value.trim() || '';
+    const interTotal = document.getElementById('guide-inter-total')?.value.trim() || '';
+    const pcm600 = document.getElementById('guide-pcm-600')?.value.trim() || '';
+    const jeeMarks = document.getElementById('guide-jee')?.value.trim() || '';
+    const eamcetRank = document.getElementById('guide-eamcet')?.value.trim() || '';
 
     if (!name || !phone || !email || !course || !assistanceType) {
         showToast('Missing Details', 'Please fill out all required fields.', 'error');
@@ -2298,32 +2305,30 @@ async function handleGuidanceSubmission(e) {
             if (submitLabelEl) submitLabelEl.textContent = 'Submitting & Sending Mail...';
         }
 
-        let { error } = await _supabase.from('inquiries').insert([payload]);
-
-        if (error) {
-            const coreFallback = {
-                id: payload.id,
-                name: payload.name,
-                phone: payload.phone,
-                email: payload.email,
-                branch: payload.branch,
-                uni: payload.uni,
-                jee_score: `${assistanceType} • Marks Applied: ${marksSummary} • Gtech ID: ${gtechId}`,
-                referral_code: payload.referral_code,
-                status: 'Submitted to University'
-            };
-            const retryRes = await _supabase.from('inquiries').insert([coreFallback]);
-            error = retryRes.error;
-        }
-
-        if (error) {
-            showToast('Submission Error', error.message, 'error');
-            return;
+        if (_supabase) {
+            let { error } = await _supabase.from('inquiries').insert([payload]);
+            if (error) {
+                const coreFallback = {
+                    id: payload.id,
+                    name: payload.name,
+                    phone: payload.phone,
+                    email: payload.email,
+                    branch: payload.branch,
+                    uni: payload.uni,
+                    jee_score: `${assistanceType} • Marks Applied: ${marksSummary} • Gtech ID: ${gtechId}`,
+                    referral_code: payload.referral_code,
+                    status: 'Submitted to University'
+                };
+                const retryRes = await _supabase.from('inquiries').insert([coreFallback]);
+                error = retryRes.error;
+            }
+            if (error) {
+                console.warn('Supabase inquiry insert warning:', error.message);
+            }
         }
 
         state.inquiries.unshift(payload);
 
-        // Send automatic emails to both Student and Admin confirming application submitted to the university
         await Promise.allSettled([
             sendStudentUniversitySubmissionEmail({
                 studentName: name,
@@ -2459,12 +2464,14 @@ function showInlineError(elId, message) {
 }
 
 async function isEmailAlreadyRegistered(email) {
-    const { data, error } = await _supabase
-        .from('student_profiles')
-        .select('id, email')
-        .eq('email', email)
-        .maybeSingle();
-    if (!error && data && data.email) return true;
+    if (_supabase) {
+        const { data, error } = await _supabase
+            .from('student_profiles')
+            .select('id, email')
+            .eq('email', email)
+            .maybeSingle();
+        if (!error && data && data.email) return true;
+    }
 
     try {
         const regMap = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '{}') || {};
@@ -2540,10 +2547,10 @@ async function handleSendRegistrationOtp(e) {
     const errId = 'reg-error-msg';
     document.getElementById(errId)?.classList.add('hidden');
 
-    const fullName = document.getElementById('reg-name').value.trim();
-    const phone = document.getElementById('reg-phone').value.replace(/\D+/g, '').trim();
-    const email = document.getElementById('reg-email').value.trim().toLowerCase();
-    const referralCode = document.getElementById('reg-referral').value.trim().toUpperCase();
+    const fullName = document.getElementById('reg-name')?.value.trim() || '';
+    const phone = (document.getElementById('reg-phone')?.value || '').replace(/\D+/g, '').trim();
+    const email = (document.getElementById('reg-email')?.value || '').trim().toLowerCase();
+    const referralCode = (document.getElementById('reg-referral')?.value || '').trim().toUpperCase();
     const sendBtn = document.getElementById('btn-send-reg-otp');
 
     if (!fullName || !phone || !email) {
@@ -2559,7 +2566,8 @@ async function handleSendRegistrationOtp(e) {
     try {
         if (sendBtn) {
             sendBtn.disabled = true;
-            sendBtn.querySelector('span').textContent = 'Checking & Sending...';
+            const span = sendBtn.querySelector('span');
+            if (span) span.textContent = 'Checking & Sending...';
         }
 
         const exists = await isEmailAlreadyRegistered(email);
@@ -2595,7 +2603,8 @@ async function handleSendRegistrationOtp(e) {
     } finally {
         if (sendBtn) {
             sendBtn.disabled = false;
-            sendBtn.querySelector('span').textContent = 'SEND OTP';
+            const span = sendBtn.querySelector('span');
+            if (span) span.textContent = 'SEND OTP';
         }
     }
 }
@@ -2651,35 +2660,39 @@ async function handleVerifyRegistrationOtp() {
             early_offer_note: earlyOfferText
         };
 
-        let { data: inserted, error } = await _supabase
-            .from('student_profiles')
-            .insert([newStudent])
-            .select()
-            .maybeSingle();
-
-        if (error) {
-            const minimalStudent = {
-                id: gtechId,
-                full_name: regData.full_name,
-                mobile: regData.mobile,
-                email: regData.email,
-                referred_by_code: regData.referred_by_code || null
-            };
-            const retry = await _supabase
+        let inserted = null;
+        if (_supabase) {
+            let { data: insData, error } = await _supabase
                 .from('student_profiles')
-                .insert([minimalStudent])
+                .insert([newStudent])
                 .select()
                 .maybeSingle();
-            inserted = retry.data;
-            error = retry.error;
-        }
 
-        if (error) {
-            if (error.code === '23505' || (error.message && error.message.toLowerCase().includes('duplicate'))) {
-                showInlineError(errId, 'An account with this email already exists. Please login instead.');
-                return;
+            if (error) {
+                const minimalStudent = {
+                    id: gtechId,
+                    full_name: regData.full_name,
+                    mobile: regData.mobile,
+                    email: regData.email,
+                    referred_by_code: regData.referred_by_code || null
+                };
+                const retry = await _supabase
+                    .from('student_profiles')
+                    .insert([minimalStudent])
+                    .select()
+                    .maybeSingle();
+                insData = retry.data;
+                error = retry.error;
             }
-            throw new Error(error.message);
+
+            if (error) {
+                if (error.code === '23505' || (error.message && error.message.toLowerCase().includes('duplicate'))) {
+                    showInlineError(errId, 'An account with this email already exists. Please login instead.');
+                    return;
+                }
+                throw new Error(error.message);
+            }
+            inserted = insData;
         }
 
         const profile = saveStudentSession({
@@ -2738,7 +2751,7 @@ async function handleSendLoginOtp(e) {
     const errId = 'login-error-msg';
     document.getElementById(errId)?.classList.add('hidden');
 
-    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
     const sendBtn = document.getElementById('btn-send-login-otp');
 
     if (!email) {
@@ -2749,16 +2762,27 @@ async function handleSendLoginOtp(e) {
     try {
         if (sendBtn) {
             sendBtn.disabled = true;
-            sendBtn.querySelector('span').textContent = 'Checking Email...';
+            const span = sendBtn.querySelector('span');
+            if (span) span.textContent = 'Checking Email...';
         }
 
-        const { data: profile, error } = await _supabase
-            .from('student_profiles')
-            .select('*')
-            .eq('email', email)
-            .maybeSingle();
+        let profile = null;
+        if (_supabase) {
+            const { data, error } = await _supabase
+                .from('student_profiles')
+                .select('*')
+                .eq('email', email)
+                .maybeSingle();
+            if (!error && data) profile = data;
+        }
+        if (!profile) {
+            try {
+                const regMap = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '{}') || {};
+                if (regMap[email]) profile = regMap[email];
+            } catch (_) {}
+        }
 
-        if (error || !profile) {
+        if (!profile) {
             showInlineError(errId, 'This email is not registered with GTECH. Please register first.');
             return;
         }
@@ -2780,7 +2804,8 @@ async function handleSendLoginOtp(e) {
     } finally {
         if (sendBtn) {
             sendBtn.disabled = false;
-            sendBtn.querySelector('span').textContent = 'SEND LOGIN OTP';
+            const span = sendBtn.querySelector('span');
+            if (span) span.textContent = 'SEND LOGIN OTP';
         }
     }
 }
@@ -2789,7 +2814,7 @@ async function handleVerifyLoginOtp() {
     const errId = 'login-error-msg';
     document.getElementById(errId)?.classList.add('hidden');
 
-    const email = (document.getElementById('login-email').value || state.pendingLoginEmail || '').trim().toLowerCase();
+    const email = ((document.getElementById('login-email')?.value || state.pendingLoginEmail) || '').trim().toLowerCase();
     const code = getOtpCodeFromBoxes('login-otp-box');
     const verifyBtn = document.getElementById('btn-verify-login-otp');
 
@@ -2809,13 +2834,23 @@ async function handleVerifyLoginOtp() {
             verifyBtn.textContent = 'Verifying...';
         }
 
-        const { data: profile, error } = await _supabase
-            .from('student_profiles')
-            .select('*')
-            .eq('email', email)
-            .maybeSingle();
+        let profile = null;
+        if (_supabase) {
+            const { data, error } = await _supabase
+                .from('student_profiles')
+                .select('*')
+                .eq('email', email)
+                .maybeSingle();
+            if (!error && data) profile = data;
+        }
+        if (!profile) {
+            try {
+                const regMap = JSON.parse(localStorage.getItem(REGISTERED_KEY) || '{}') || {};
+                if (regMap[email]) profile = regMap[email];
+            } catch (_) {}
+        }
 
-        if (error || !profile) {
+        if (!profile) {
             showInlineError(errId, 'Unregistered email address. Please register first.');
             return;
         }
@@ -2870,6 +2905,7 @@ function updateHeaderForLoggedInStudent(profile) {
 }
 
 function listenToAuthChanges() {
+    if (!_supabase?.auth?.onAuthStateChange) return;
     _supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN' && session?.user) {
             state.authUser = session.user;
@@ -2933,14 +2969,20 @@ function closeStudentDashboardModal() {
 }
 
 async function handleStudentLogout() {
-    await _supabase.auth.signOut().catch(() => {});
+    if (_supabase?.auth?.signOut) {
+        await _supabase.auth.signOut().catch(() => {});
+    }
     state.authUser = null;
     state.currentStudent = null;
     state.financeRecord = null;
     localStorage.removeItem(SESSION_KEY);
     resetHeaderToLoggedOut();
     closeStudentDashboardModal();
-    syncPageScreenVisibility(false);
+    if (typeof window.openFirstScreen === 'function') {
+        window.openFirstScreen('login');
+    } else {
+        syncPageScreenVisibility(false);
+    }
     showToast('Signed Out', 'You have signed out of your student portal.', 'success');
 }
 
@@ -2964,7 +3006,7 @@ function switchDashboardSection(tabName) {
 }
 
 async function fetchStudentFinancialDetails(student) {
-    if (!student || !student.email) return null;
+    if (!_supabase || !student || !student.email) return null;
 
     const { data, error } = await _supabase
         .from('student_finances')
@@ -2980,7 +3022,7 @@ async function fetchStudentFinancialDetails(student) {
 }
 
 async function fetchReferredStudents(myCode) {
-    if (!myCode) return [];
+    if (!_supabase || !myCode) return [];
     const { data, error } = await _supabase
         .from('student_profiles')
         .select('id, student_id, full_name, created_at, referred_by_code')
@@ -3233,7 +3275,7 @@ function renderStudentDashboard() {
                             <strong class="text-sm font-black text-slate-900 block break-words">${group.uniName}</strong>
                             <p class="text-[11px] text-slate-600 mt-0.5">${coursesText}</p>
                         </div>
-                        <button type="button" onclick="openUniversityStatusModal('${safeUni}')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="openUniversityStatusModal('${safeUni}')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer">
                             <i class="fa-solid fa-circle-info text-[11px]"></i>
                             <span>Status</span>
                         </button>
@@ -3369,6 +3411,7 @@ function shareReferralInstagram() {
 }
 
 function subscribeToUniversityScholarshipChanges() {
+    if (!_supabase?.channel) return;
     _supabase
         .channel('gtech-universities-scholarship-sync')
         .on(
@@ -3389,6 +3432,7 @@ function subscribeToUniversityScholarshipChanges() {
 }
 
 function subscribeToStudentMailUpdates() {
+    if (!_supabase?.channel) return;
     _supabase
         .channel('gtech-student-updates')
         .on(
@@ -3474,9 +3518,15 @@ window.updateCardScoreAndRefresh = updateCardScoreAndRefresh;
 window.jumpToUniversityCard = jumpToUniversityCard;
 window.nextSlide = nextSlide;
 window.prevSlide = prevSlide;
+window.renderUniversities = renderUniversities;
+window.populateCampusSelectForUniversity = populateCampusSelectForUniversity;
 
+let gtechPortalInitialized = false;
 async function initGtechPortal() {
-    hideAddedMarksBudgetFilterBar();
+    if (gtechPortalInitialized) return;
+    gtechPortalInitialized = true;
+
+    ensureFilterBarVisible();
     reorderFilterButtonsEntranceFirst();
     syncAssistanceTypeSelectOptions();
     ensureTopUniversitiesContainer();

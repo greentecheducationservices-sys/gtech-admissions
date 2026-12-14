@@ -231,18 +231,18 @@
                                     <span id="first-login-timer" class="font-mono font-bold text-sky-700">Resend in 60s</span>
                                 </div>
                                 <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 0)" onkeydown="handleFirstOtpKeydown(event, 'fl', 0)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 1)" onkeydown="handleFirstOtpKeydown(event, 'fl', 1)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 2)" onkeydown="handleFirstOtpKeydown(event, 'fl', 2)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 3)" onkeydown="handleFirstOtpKeydown(event, 'fl', 3)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 4)" onkeydown="handleFirstOtpKeydown(event, 'fl', 4)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 5)" onkeydown="handleFirstOtpKeydown(event, 'fl', 5)">
+                                    <input type="text" inputMode="numeric" autocomplete="one-time-code" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 0)" onkeydown="handleFirstOtpKeydown(event, 'fl', 0)" onpaste="handleFirstOtpPaste(event, 'fl')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 1)" onkeydown="handleFirstOtpKeydown(event, 'fl', 1)" onpaste="handleFirstOtpPaste(event, 'fl')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 2)" onkeydown="handleFirstOtpKeydown(event, 'fl', 2)" onpaste="handleFirstOtpPaste(event, 'fl')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 3)" onkeydown="handleFirstOtpKeydown(event, 'fl', 3)" onpaste="handleFirstOtpPaste(event, 'fl')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 4)" onkeydown="handleFirstOtpKeydown(event, 'fl', 4)" onpaste="handleFirstOtpPaste(event, 'fl')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fl-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fl', 5)" onkeydown="handleFirstOtpKeydown(event, 'fl', 5)" onpaste="handleFirstOtpPaste(event, 'fl')">
                                 </div>
                                 <div class="flex gap-2">
                                     <button type="button" id="btn-first-login-verify" onclick="handleFirstLoginVerifyOtp()" class="flex-1 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition cursor-pointer">
                                         Verify &amp; Go to Home
                                     </button>
-                                    <button type="button" id="btn-first-login-resend" disabled onclick="handleFirstLoginSendOtp()" class="px-3 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-700 disabled:opacity-45 font-bold text-xs cursor-pointer">
+                                    <button type="button" id="btn-first-login-resend" disabled onclick="clearFirstOtpInputs('fl'); handleFirstLoginSendOtp()" class="px-3 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-700 disabled:opacity-45 font-bold text-xs cursor-pointer">
                                         Resend
                                     </button>
                                 </div>
@@ -308,18 +308,18 @@
                                     <span id="first-reg-timer" class="font-mono font-bold text-sky-700">Resend in 60s</span>
                                 </div>
                                 <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 0)" onkeydown="handleFirstOtpKeydown(event, 'fr', 0)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 1)" onkeydown="handleFirstOtpKeydown(event, 'fr', 1)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 2)" onkeydown="handleFirstOtpKeydown(event, 'fr', 2)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 3)" onkeydown="handleFirstOtpKeydown(event, 'fr', 3)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 4)" onkeydown="handleFirstOtpKeydown(event, 'fr', 4)">
-                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 5)" onkeydown="handleFirstOtpKeydown(event, 'fr', 5)">
+                                    <input type="text" inputMode="numeric" autocomplete="one-time-code" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 0)" onkeydown="handleFirstOtpKeydown(event, 'fr', 0)" onpaste="handleFirstOtpPaste(event, 'fr')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 1)" onkeydown="handleFirstOtpKeydown(event, 'fr', 1)" onpaste="handleFirstOtpPaste(event, 'fr')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 2)" onkeydown="handleFirstOtpKeydown(event, 'fr', 2)" onpaste="handleFirstOtpPaste(event, 'fr')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 3)" onkeydown="handleFirstOtpKeydown(event, 'fr', 3)" onpaste="handleFirstOtpPaste(event, 'fr')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 4)" onkeydown="handleFirstOtpKeydown(event, 'fr', 4)" onpaste="handleFirstOtpPaste(event, 'fr')">
+                                    <input type="text" inputMode="numeric" maxlength="1" class="fr-otp h-9 sm:h-11 text-center text-sm sm:text-base font-mono font-black rounded-xl bg-sky-50/60 border border-sky-300 text-slate-900 focus:outline-none focus:border-emerald-600" oninput="handleFirstOtpInput(this, 'fr', 5)" onkeydown="handleFirstOtpKeydown(event, 'fr', 5)" onpaste="handleFirstOtpPaste(event, 'fr')">
                                 </div>
                                 <div class="flex gap-2">
                                     <button type="button" id="btn-first-reg-verify" onclick="handleFirstRegisterVerifyOtp()" class="flex-1 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition cursor-pointer">
                                         Verify &amp; Go to Home
                                     </button>
-                                    <button type="button" id="btn-first-reg-resend" disabled onclick="handleFirstRegisterSendOtp()" class="px-3 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-700 disabled:opacity-45 font-bold text-xs cursor-pointer">
+                                    <button type="button" id="btn-first-reg-resend" disabled onclick="clearFirstOtpInputs('fr'); handleFirstRegisterSendOtp()" class="px-3 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 text-slate-700 disabled:opacity-45 font-bold text-xs cursor-pointer">
                                         Resend
                                     </button>
                                 </div>
@@ -521,7 +521,7 @@
                     step="5000"
                     id="active-budget-input"
                     placeholder="e.g. 150000"
-                    oninput="handleGlobalBudgetChange(this.value)"
+                    oninput="gtechSafeCall('handleGlobalBudgetChange', this.value)"
                     class="w-40 sm:w-48 bg-sky-50/60 border border-sky-200 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-500"
                 >
                 <button
@@ -559,7 +559,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                 <div>
                     <label for="sch-option-select" class="block text-[11px] font-bold text-slate-700 mb-1">Select Marks Type</label>
-                    <select id="sch-option-select" onchange="handleScholarshipOptionChange(); applyGlobalMarksFilter();" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-sky-600">
+                    <select id="sch-option-select" onchange="gtechSafeCall('handleScholarshipOptionChange'); gtechSafeCall('applyGlobalMarksFilter');" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-sky-600">
                         <option value="inter">Inter Marks (%)</option>
                         <option value="pcm">PCM Marks (%)</option>
                         <option value="mains">JEE Marks / Percentile (%)</option>
@@ -569,16 +569,16 @@
 
                 <div>
                     <label id="sch-value-label" for="sch-score-input" class="block text-[11px] font-bold text-slate-700 mb-1">Enter Inter Marks (%)</label>
-                    <input type="number" step="any" id="sch-score-input" placeholder="e.g. 95" oninput="applyGlobalMarksFilter()" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-600">
+                    <input type="number" step="any" id="sch-score-input" placeholder="e.g. 95" oninput="gtechSafeCall('applyGlobalMarksFilter')" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-600">
                 </div>
 
                 <div>
                     <label for="sch-budget-input" class="block text-[11px] font-bold text-slate-700 mb-1">Your Budget Per Year (₹)</label>
-                    <input type="number" min="0" step="5000" id="sch-budget-input" placeholder="e.g. 120000" oninput="handleGlobalBudgetChange(this.value)" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-600">
+                    <input type="number" min="0" step="5000" id="sch-budget-input" placeholder="e.g. 120000" oninput="gtechSafeCall('handleGlobalBudgetChange', this.value)" class="w-full bg-white border border-sky-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-sky-600">
                 </div>
 
                 <div class="flex gap-2">
-                    <button type="button" onclick="checkStudentScholarship()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="gtechSafeCall('checkStudentScholarship')" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-emerald-600 hover:from-sky-500 hover:to-emerald-500 text-white font-black text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-filter"></i>
                         <span>Apply Filter</span>
                     </button>
@@ -759,7 +759,7 @@
     <div id="sch-congrats-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
         <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-emerald-200 gtech-pop-in">
             <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 px-6 py-5 text-white text-center relative">
-                <button type="button" onclick="closeScholarshipCongratsModal()" aria-label="Close congratulations pop-up" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-sm flex items-center justify-center cursor-pointer transition">
+                <button type="button" onclick="gtechSafeCall('closeScholarshipCongratsModal')" aria-label="Close congratulations pop-up" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-sm flex items-center justify-center cursor-pointer transition">
                     ✕
                 </button>
                 <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
@@ -796,10 +796,10 @@
                 </p>
 
                 <div class="flex gap-2.5 pt-1">
-                    <button type="button" onclick="closeScholarshipCongratsModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition cursor-pointer">
+                    <button type="button" onclick="gtechSafeCall('closeScholarshipCongratsModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold transition cursor-pointer">
                         Close
                     </button>
-                    <button type="button" onclick="proceedWithScholarshipApplication()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-sm transition cursor-pointer">
+                    <button type="button" onclick="gtechSafeCall('proceedWithScholarshipApplication')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-sm transition cursor-pointer">
                         Claim &amp; Apply Now
                     </button>
                 </div>
@@ -869,7 +869,7 @@
                         <label id="guide-target-label" for="guide-uni" class="block text-[11px] font-bold text-slate-700 mb-1">
                             <i class="fa-solid fa-university text-sky-600 mr-1"></i>Preferred University / Exam (Optional)
                         </label>
-                        <input type="text" id="guide-uni" oninput="if (typeof populateCampusSelectForUniversity === 'function') populateCampusSelectForUniversity(this.value)" placeholder="e.g. VIT, SRM, AP EAMCET" class="w-full bg-white border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="guide-uni" oninput="gtechSafeCall('populateCampusSelectForUniversity', this.value)" placeholder="e.g. VIT, SRM, AP EAMCET" class="w-full bg-white border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500">
                     </div>
 
                     <div>
@@ -1004,11 +1004,11 @@
                 </div>
 
                 <div class="flex items-center gap-1 sm:gap-1.5 bg-slate-100 p-1 rounded-full border border-slate-200/80 shrink-0">
-                    <button type="button" id="dash-tab-btn-dashboard" onclick="switchDashboardSection('dashboard')" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-indigo-600 text-white text-[10px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-xs transition flex items-center gap-1 cursor-pointer">
+                    <button type="button" id="dash-tab-btn-dashboard" onclick="gtechSafeCall('switchDashboardSection', 'dashboard')" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-indigo-600 text-white text-[10px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-xs transition flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-house text-[10px]"></i>
                         <span>Portal</span>
                     </button>
-                    <button type="button" id="dash-tab-btn-referral" onclick="switchDashboardSection('referral')" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-slate-700 hover:bg-white text-[10px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1 cursor-pointer">
+                    <button type="button" id="dash-tab-btn-referral" onclick="gtechSafeCall('switchDashboardSection', 'referral')" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-slate-700 hover:bg-white text-[10px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-share-nodes text-[10px] text-indigo-600"></i>
                         <span>Referral</span>
                     </button>
@@ -1016,7 +1016,7 @@
                         <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
                         <span class="hidden sm:inline">Sign Out</span>
                     </button>
-                    <button type="button" onclick="closeStudentDashboardModal()" aria-label="Close" title="Close" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center shrink-0 transition cursor-pointer">
+                    <button type="button" onclick="gtechSafeCall('closeStudentDashboardModal')" aria-label="Close" title="Close" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center shrink-0 transition cursor-pointer">
                         ✕
                     </button>
                 </div>
@@ -1076,7 +1076,7 @@
                                 </h4>
                                 <p class="text-[11px] text-slate-500 mt-0.5">Direct admission applications. Click <strong>Status</strong> to view fee structure, scholarship status &amp; admin-approved scholarship amount.</p>
                             </div>
-                            <button type="button" onclick="closeStudentDashboardModal(); openGtechFormModal({ mode: 'scholarship' });" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold shadow-xs transition cursor-pointer">
+                            <button type="button" onclick="gtechSafeCall('closeStudentDashboardModal'); openGtechFormModal({ mode: 'scholarship' });" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold shadow-xs transition cursor-pointer">
                                 + Get Direct Admission
                             </button>
                         </div>
@@ -1119,7 +1119,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-sky-800 block">Your Referral Code (Gtech ID)</span>
                                     <div class="flex items-center justify-between gap-2 mt-1 bg-white border border-sky-200 rounded-xl px-3.5 py-2.5">
                                         <strong id="my-referral-code-text" class="text-base font-mono font-black text-indigo-800">GTECH6001</strong>
-                                        <button type="button" onclick="copyMyReferralCode()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition cursor-pointer">
+                                        <button type="button" onclick="gtechSafeCall('copyMyReferralCode')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition cursor-pointer">
                                             <i class="fa-regular fa-copy mr-1"></i> Copy Code
                                         </button>
                                     </div>
@@ -1129,20 +1129,20 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-sky-800 block">Your Referral Link</span>
                                     <div class="flex items-center justify-between gap-2 mt-1 bg-white border border-sky-200 rounded-xl px-3 py-2">
                                         <input type="text" id="my-referral-link-input" readonly class="w-full text-xs font-mono text-slate-700 bg-transparent focus:outline-none">
-                                        <button type="button" onclick="copyMyReferralLink()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0 transition cursor-pointer">
+                                        <button type="button" onclick="gtechSafeCall('copyMyReferralLink')" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0 transition cursor-pointer">
                                             Copy Link
                                         </button>
                                     </div>
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                                    <button type="button" onclick="shareReferralWhatsApp()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <button type="button" onclick="gtechSafeCall('shareReferralWhatsApp')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
                                     </button>
-                                    <button type="button" onclick="shareReferralInstagram()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <button type="button" onclick="gtechSafeCall('shareReferralInstagram')" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-brands fa-instagram text-sm"></i> Instagram
                                     </button>
-                                    <button type="button" onclick="copyMyReferralCode()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <button type="button" onclick="gtechSafeCall('copyMyReferralCode')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
                                         <i class="fa-solid fa-copy"></i> Copy Code
                                     </button>
                                 </div>
@@ -1181,7 +1181,7 @@
                     <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-100">University Scholarship &amp; Fee Status</span>
                     <h4 id="uni-status-modal-title" class="text-sm sm:text-base font-black truncate">University Name</h4>
                 </div>
-                <button type="button" onclick="closeUniversityStatusModal()" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer">
+                <button type="button" onclick="gtechSafeCall('closeUniversityStatusModal')" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer">
                     Close
                 </button>
             </div>
@@ -1232,6 +1232,14 @@
             return String(val ?? '')
                 .replace(/\\/g, '\\\\')
                 .replace(/'/g, "\\'");
+        }
+
+        function gtechSafeCall(fnName, ...args) {
+            const fn = window[fnName];
+            if (typeof fn === 'function') {
+                return fn(...args);
+            }
+            return undefined;
         }
 
         function hideToast() {
@@ -1377,13 +1385,22 @@
         /* =====================================================================
         - ADMIN-CONTROLLED GTECH TOP UNIVERSITIES
         - ===================================================================== */
+        function hasExplicitAdminTopUniversities() {
+            try {
+                return localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY) !== null;
+            } catch (_) {
+                return false;
+            }
+        }
+
         function getAdminTopUniversitiesFromLocal() {
             try {
                 const raw = localStorage.getItem(TOP_UNIVERSITIES_ADMIN_KEY);
-                const parsed = raw ? JSON.parse(raw) : null;
+                if (raw === null) return null;
+                const parsed = JSON.parse(raw);
                 return Array.isArray(parsed) ? parsed : [];
             } catch (_) {
-                return [];
+                return null;
             }
         }
 
@@ -1397,6 +1414,12 @@
         window.setAdminTopUniversities = setAdminTopUniversities;
 
         async function loadAdminTopUniversities() {
+            const localSaved = getAdminTopUniversitiesFromLocal();
+            if (localSaved !== null) {
+                renderAdminTopUniversities(localSaved);
+                return;
+            }
+
             try {
                 const sb = window.supabaseClient || window.sb;
                 if (sb && typeof sb.from === 'function') {
@@ -1413,12 +1436,6 @@
                     }
                 }
             } catch (_) {}
-
-            const savedAdminList = getAdminTopUniversitiesFromLocal();
-            if (savedAdminList.length > 0) {
-                renderAdminTopUniversities(savedAdminList);
-                return;
-            }
 
             const globalCatalog = Array.isArray(window.GTECH_UNIVERSITIES) ? window.GTECH_UNIVERSITIES : [];
             const flagged = globalCatalog.filter(u => u && (u.is_top_university || u.isTopUniversity || u.featured));
@@ -1735,6 +1752,14 @@
             }, 1000);
         }
 
+        function clearFirstOtpInputs(groupPrefix) {
+            const inputs = document.querySelectorAll(`.${groupPrefix}-otp`);
+            inputs.forEach((el, idx) => {
+                el.value = '';
+                if (idx === 0) el.focus();
+            });
+        }
+
         function handleFirstOtpInput(inputEl, groupPrefix, index) {
             inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 1);
             if (inputEl.value && index < 5) {
@@ -1746,6 +1771,18 @@
             if (event.key === 'Backspace' && !event.target.value && index > 0) {
                 document.querySelectorAll(`.${groupPrefix}-otp`)[index - 1]?.focus();
             }
+        }
+
+        function handleFirstOtpPaste(event, groupPrefix) {
+            const text = (event.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+            if (!text) return;
+            event.preventDefault();
+            const inputs = document.querySelectorAll(`.${groupPrefix}-otp`);
+            inputs.forEach((el, i) => {
+                el.value = text[i] || '';
+            });
+            const nextIndex = Math.min(text.length, inputs.length - 1);
+            inputs[nextIndex]?.focus();
         }
 
         function getFirstOtpCode(groupPrefix) {
@@ -2192,9 +2229,10 @@
         }
 
         window.addEventListener('error', (event) => {
-            if (event?.message && !event.message.includes('ResizeObserver')) {
-                gtechSafeToast('Script Error Caught', event.message);
-            }
+            if (!event?.message || event.message.includes('ResizeObserver')) return;
+            const src = String(event.filename || '');
+            if (src && !src.includes(window.location.origin) && !src.startsWith('.')) return;
+            console.error('Gtech script error:', event.message, event.filename, event.lineno);
         });
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -2225,11 +2263,6 @@
                 enhanceEntranceExamCards();
                 new MutationObserver(enhanceEntranceExamCards).observe(grid, { childList: true, subtree: true });
             }
-
-            setTimeout(() => {
-                ensureCarouselSlides();
-                loadAdminTopUniversities();
-            }, 400);
         });
     </script>
     <script src="./app.js"></script>
